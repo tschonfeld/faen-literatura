@@ -8,6 +8,8 @@ etiquetas:
   - "ACT"
   - "Antología de cuentos de terror"
   - "Literatura Inglesa"
+serie: "ACT: antología de cuentos de terror"
+orden: 4
 ---
 
 “La historia de Willie el vagabundo”

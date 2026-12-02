@@ -6,6 +6,8 @@ secciones:
 etiquetas:
   - "Erasmus"
   - "Viajes"
+serie: "Erasmus: diario de viaje"
+orden: 10
 ---
 
 Es mi primera vez en Alemania fuera de un aeropuerto, pues recordemos que mi conexión en la que arribé a Europa fue en Frankfurt. La tierra guarda cierto significado, por mi apellido, por mi ascendencia desconocida. Múnich es una ciudad amable, respetuosa. En este viaje el grupo de personas fue amplio; algunos se fueron, otros llegaron; el núcleo del grupo, sin embargo, permaneció estable a lo largo de los seis días que duró el viaje. En Múnich, y otros puntos del recorrido, nos dispersamos: es propio algo propio de este tipo de experiencias.

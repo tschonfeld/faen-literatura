@@ -47,6 +47,14 @@ content:
         label: Etiquetas (opcional)
         type: string
         list: true
+      - name: serie
+        label: Serie (opcional)
+        description: "Para agrupar textos en una serie. Copiá el nombre exacto de una serie existente (por ejemplo «Erasmus: diario de viaje» o «ACT: antología de cuentos de terror») o escribí uno nuevo."
+        type: string
+      - name: orden
+        label: Número dentro de la serie (opcional)
+        description: "1, 2, 3… Si lo dejás vacío, la serie se ordena por fecha."
+        type: number
       - name: imagen
         label: Imagen de portada (opcional)
         type: image

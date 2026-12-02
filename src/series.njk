@@ -1,0 +1,13 @@
+---
+layout: base.njk
+title: Series
+permalink: /series/
+---
+<section class="bloque">
+  <h1 class="pag-tit">Series</h1>
+  <ul class="literaturas">
+  {% for s in collections.series %}
+    <li><a href="/serie/{{ s.slug }}/"><span>{{ s.nombre }}</span><small>{{ s.posts.length }} textos</small></a></li>
+  {% endfor %}
+  </ul>
+</section>

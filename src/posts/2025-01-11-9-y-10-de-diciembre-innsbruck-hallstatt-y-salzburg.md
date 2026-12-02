@@ -6,6 +6,8 @@ secciones:
 etiquetas:
   - "Erasmus"
   - "Viajes"
+serie: "Erasmus: diario de viaje"
+orden: 11
 ---
 
 Hay viajes de encuentro, de desencuentro. Viajes que son signados por el buen rato, otros que se cierran en conflictos. Hay viajes que nos determinan, nos cambian o nos emocionan. Viajes largos, viajes cortos; y no se habla aquí del tiempo que transcurre, sino de la extensión de la experiencia, la impresión que dejan en el espíritu de cada persona. También hay viajes de respiro, de pausa: esos desplazamientos en los que puede tomarse cierta distancia y perderse en el asombro, en una especie de *awe* ante lo inmenso del mundo.

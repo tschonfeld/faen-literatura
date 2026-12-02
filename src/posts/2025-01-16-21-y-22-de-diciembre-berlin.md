@@ -6,6 +6,8 @@ secciones:
 etiquetas:
   - "Erasmus"
   - "Viajes"
+serie: "Erasmus: diario de viaje"
+orden: 13
 ---
 
 Berlín me recibió con un clima áspero y una polución infinita. Recuerdo los primeros momentos en el tren, la realización de que visité Alemania dos veces en el mismo mes. La nostalgia del pasado: ¿Qué será de mis ancestros? ¿De dónde habrán venido? Berlín no sería la respuesta. Quizás nunca encuentre esa respuesta, y la melancolía me invada cada vez que piense en las tierras germánicas.

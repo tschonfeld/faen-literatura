@@ -16,6 +16,37 @@ LAYOUT: una columna de lectura de ~680px; listas con filetes finos; bandas carm�
   --filete:rgba(21,17,15,.18);
   --titulo:"DM Serif Display",Georgia,"Times New Roman",serif;
   --texto:"Literata",Georgia,"Times New Roman",serif;
+  /* Fijos: las bandas carmín con letra crema no cambian con el tema */
+  --banda:#960018;
+  --banda-hondo:#6e0012;
+  --sobre-banda:#f5eee1;
+  --campo:#fffaf1;
+  --letra-extra:0px;
+}
+/* Modo oscuro: papel tinta, letra crema, carmín más claro para leerse sobre fondo oscuro */
+:root[data-tema="oscuro"]{
+  color-scheme:dark;
+  --carmin:#e8798a;
+  --carmin-hondo:#f0a0ad;
+  --crema:#191412;
+  --crema-2:#241d1a;
+  --tinta:#ece3d3;
+  --gris:#a89d92;
+  --filete:rgba(236,227,211,.18);
+  --campo:#221b18;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-tema="claro"]){
+    color-scheme:dark;
+    --carmin:#e8798a;
+    --carmin-hondo:#f0a0ad;
+    --crema:#191412;
+    --crema-2:#241d1a;
+    --tinta:#ece3d3;
+    --gris:#a89d92;
+    --filete:rgba(236,227,211,.18);
+    --campo:#221b18;
+  }
 }
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px}
@@ -26,7 +57,7 @@ img{max-width:100%;height:auto;display:block}
 :focus-visible{outline:2px solid var(--carmin);outline-offset:3px}
 
 /* Cabezal */
-.cabecera{background:var(--carmin);color:var(--crema);padding:clamp(28px,6vw,64px) max(5vw,16px) clamp(22px,4vw,40px);text-align:center;border-bottom:6px double var(--crema)}
+.cabecera{background:var(--banda);color:var(--sobre-banda);padding:clamp(28px,6vw,64px) max(5vw,16px) clamp(22px,4vw,40px);text-align:center;border-bottom:6px double var(--sobre-banda)}
 .marca{display:inline-flex;flex-direction:column;align-items:center;text-decoration:none;gap:6px}
 .nombre{font:400 clamp(64px,16vw,148px)/.9 var(--titulo);letter-spacing:.02em}
 .sub{font:italic 400 clamp(17px,2.4vw,22px)/1 var(--texto);opacity:.92}
@@ -47,8 +78,8 @@ main{max-width:760px;margin:0 auto;padding:0 max(5vw,16px)}
 .destacado h1 a{text-decoration:none}
 .destacado h1 a:hover{color:var(--carmin)}
 .dest-ext{font-size:18px;margin:16px 0 22px;max-width:62ch}
-.boton{display:inline-block;background:var(--carmin);color:var(--crema);text-decoration:none;padding:12px 22px;font-size:16px;min-height:44px}
-.boton:hover{background:var(--carmin-hondo)}
+.boton{display:inline-block;background:var(--banda);color:var(--sobre-banda);text-decoration:none;padding:12px 22px;font-size:16px;min-height:44px}
+.boton:hover{background:var(--banda-hondo)}
 
 .fecha,.item-fecha{color:var(--gris);font-size:14px;margin:0}
 .etiquetas{margin:0;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px}
@@ -78,7 +109,7 @@ main{max-width:760px;margin:0 auto;padding:0 max(5vw,16px)}
 .nota-cab{border-bottom:1px solid var(--tinta);padding-bottom:20px;margin-bottom:30px}
 .nota h1{font:400 clamp(36px,6.5vw,54px)/1.05 var(--titulo);margin:12px 0 12px;text-wrap:balance}
 .portada{margin:0 0 30px}
-.texto{font-size:18px;line-height:1.75}
+.texto{font-size:calc(18px + var(--letra-extra));line-height:1.75}
 .texto h2,.texto h3{font-family:var(--titulo);font-weight:400;line-height:1.15;margin:1.8em 0 .5em}
 .texto h2{font-size:30px}.texto h3{font-size:24px}
 .texto a{color:var(--carmin)}
@@ -95,13 +126,13 @@ main{max-width:760px;margin:0 auto;padding:0 max(5vw,16px)}
 .vecinos .sig{text-align:right}
 
 /* Pie */
-.pie{background:var(--carmin);color:var(--crema);text-align:center;padding:36px 16px 40px;border-top:6px double var(--crema)}
+.pie{background:var(--banda);color:var(--sobre-banda);text-align:center;padding:36px 16px 40px;border-top:6px double var(--sobre-banda)}
 .marca-pie{font:400 40px/1 var(--titulo);text-decoration:none}
 .pie p{margin:8px 0 0;font-size:15px;font-style:italic;opacity:.9}
 
 @media(max-width:600px){
   body{font-size:16px}
-  .texto{font-size:17px}
+  .texto{font-size:calc(17px + var(--letra-extra))}
   .menu-in{justify-content:flex-start}
   .vecinos{grid-template-columns:1fr}
   .vecinos .sig{text-align:left}
@@ -112,7 +143,7 @@ main{max-width:760px;margin:0 auto;padding:0 max(5vw,16px)}
 .menu-buscar{display:inline-flex;align-items:center;gap:6px}
 .menu-buscar svg{flex:none}
 .busca-form{display:flex;gap:8px;margin:0 0 14px}
-.busca-form input{flex:1;font:18px var(--texto);color:var(--tinta);background:#fffaf1;border:1px solid var(--tinta);border-radius:0;padding:10px 14px;min-height:48px;-webkit-appearance:none;appearance:none}
+.busca-form input{flex:1;font:18px var(--texto);color:var(--tinta);background:var(--campo);border:1px solid var(--tinta);border-radius:0;padding:10px 14px;min-height:48px;-webkit-appearance:none;appearance:none}
 .busca-form input:focus{outline:2px solid var(--carmin);outline-offset:0;border-color:var(--carmin)}
 .busca-form .boton{border:0;cursor:pointer;font-family:var(--texto)}
 .busca-estado{color:var(--gris);font-size:15px;margin:0 0 4px;min-height:1.5em}
@@ -120,7 +151,55 @@ main{max-width:760px;margin:0 auto;padding:0 max(5vw,16px)}
 .buscador mark{background:rgba(150,0,24,.14);color:inherit;padding:0 1px}
 .pie-links{font-style:normal!important}
 .pie-links a{text-decoration:none;border-bottom:1px solid rgba(245,238,225,.5)}
-.pie-links a:hover{border-bottom-color:var(--crema)}
+.pie-links a:hover{border-bottom-color:var(--sobre-banda)}
 @media(max-width:600px){
   .busca-form .boton{padding:12px 16px}
 }
+
+/* Botón de tema en el menú */
+.menu-tema{flex:none;background:none;border:0;color:inherit;cursor:pointer;padding:10px 4px;display:inline-flex;align-items:center;min-height:44px}
+.menu-tema:hover{color:var(--carmin)}
+
+/* Barra de progreso de lectura */
+.progreso{position:fixed;top:0;left:0;right:0;height:3px;z-index:10;pointer-events:none}
+.progreso span{display:block;height:100%;background:var(--carmin);transform:scaleX(0);transform-origin:0 50%}
+
+/* Opciones de lectura */
+.nota-cab{position:relative}
+.serie-cab{margin:6px 0 0;font-size:14px;color:var(--gris)}
+.serie-cab a{color:var(--carmin)}
+.lectura{display:flex;gap:6px;margin-top:14px}
+.lectura button,.compartir button,.compartir a{font:15px var(--texto);color:var(--tinta);background:none;border:1px solid var(--filete);padding:8px 12px;min-height:40px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.lectura button:hover,.compartir button:hover,.compartir a:hover{border-color:var(--carmin);color:var(--carmin)}
+
+/* Compartir */
+.compartir{border-top:1px solid var(--tinta);padding:22px 0 26px}
+.compartir .rotulo{margin-bottom:10px}
+.compartir-in{display:flex;flex-wrap:wrap;gap:8px}
+.compartir button[hidden]{display:none}
+
+/* Serie */
+.serie{background:var(--crema-2);padding:22px clamp(16px,4vw,28px);margin:0 0 28px}
+.serie .rotulo{margin:0 0 4px}
+.serie h2{font:400 26px/1.15 var(--titulo);margin:0 0 12px}
+.serie h2 a{text-decoration:none}
+.serie ol{margin:0;padding-left:1.6em;columns:2 240px;column-gap:28px}
+.serie li{padding:3px 0;break-inside:avoid}
+.serie li a{text-decoration:none}
+.serie li a:hover{color:var(--carmin);text-decoration:underline}
+.serie [aria-current]{color:var(--carmin);font-style:italic}
+
+/* Relacionados */
+.relacionados{padding:8px 0 20px}
+.relacionados .lista li{padding:14px 0}
+.relacionados .item-tit{font-size:clamp(21px,3vw,25px)}
+.rotulo a{text-decoration:none}
+
+/* Suscripción */
+.suscribite{background:var(--crema-2);border-top:1px solid var(--tinta);padding:clamp(32px,5vw,48px) max(5vw,16px)}
+.suscribite-in{max-width:680px;margin:0 auto}
+.suscribite h2{font:400 clamp(26px,4vw,34px)/1.1 var(--titulo);margin:0 0 8px}
+.suscribite p{margin:0 0 16px;color:var(--gris)}
+.suscribite-form{display:flex;gap:8px;flex-wrap:wrap}
+.suscribite-form input[type=email]{flex:1 1 220px;font:17px var(--texto);color:var(--tinta);background:var(--campo);border:1px solid var(--tinta);border-radius:0;padding:10px 14px;min-height:48px}
+.suscribite-form .boton{border:0;cursor:pointer;font-family:var(--texto)}
