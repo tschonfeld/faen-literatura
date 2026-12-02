@@ -1,0 +1,19 @@
+---
+layout: base.njk
+pagination:
+  data: todasSecciones
+  size: 1
+  alias: seccion
+permalink: "/seccion/{{ seccion | slugify }}/"
+eleventyComputed:
+  title: "{{ seccion }}"
+---
+<section class="bloque">
+  <h1 class="pag-tit">{{ seccion }}</h1>
+  {% set lista = collections.posts | enSeccion(seccion) %}
+  {% if lista.length %}
+    {% include "lista.njk" %}
+  {% else %}
+    <p class="vacio">Todavía no hay textos en esta sección.</p>
+  {% endif %}
+</section>

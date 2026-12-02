@@ -1,0 +1,56 @@
+# Publica el sitio en GitHub Pages cada vez que se guarda un cambio.
+name: Publicar FAEN
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # Una sola vez: copia las imágenes del WordPress viejo al repositorio
+      - name: Traer imágenes del sitio viejo
+        if: hashFiles('imagenes-viejas.txt') != ''
+        run: |
+          while read -r url dest; do
+            [ -z "$url" ] && continue
+            [ -f "$dest" ] || curl -fsSL "$url" -o "$dest" || echo "No se pudo bajar $url"
+          done < imagenes-viejas.txt
+          if [ -n "$(git status --porcelain src/imagenes)" ]; then
+            git config user.name "FAEN"
+            git config user.email "faen@users.noreply.github.com"
+            git add src/imagenes
+            git commit -m "Imágenes del sitio viejo"
+            git push
+          fi
+      - run: npx @11ty/eleventy
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

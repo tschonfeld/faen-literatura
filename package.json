@@ -1,0 +1,13 @@
+{
+  "name": "faen",
+  "private": true,
+  "type": "module",
+  "description": "FAEN — Literatura. Blog de faen.ar",
+  "scripts": {
+    "build": "eleventy",
+    "start": "eleventy --serve"
+  },
+  "dependencies": {
+    "@11ty/eleventy": "^3.1.8"
+  }
+}

@@ -1,0 +1,13 @@
+{#- Lista de posts. Recibe: lista -#}
+<ol class="lista">
+{% for p in lista %}
+  <li>
+    <a class="item" href="{{ p.url }}">
+      <span class="item-fecha">{{ p.date | fecha }}</span>
+      <span class="item-tit">{{ p.data.title }}</span>
+      <span class="item-ext">{{ p | extracto(28) }}</span>
+    </a>
+    {% if p.data.secciones %}<p class="etiquetas">{% for s in p.data.secciones %}<a href="/seccion/{{ s | slugify }}/">{{ s }}</a>{% endfor %}</p>{% endif %}
+  </li>
+{% endfor %}
+</ol>

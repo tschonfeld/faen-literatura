@@ -1,0 +1,96 @@
+# Editor de FAEN (Pages CMS: https://app.pagescms.org)
+media:
+  input: src/imagenes
+  output: /imagenes
+
+content:
+  - name: posts
+    label: Posts
+    type: collection
+    path: src/posts
+    filename: "{year}-{month}-{day}-{primary}.md"
+    view:
+      fields: [title, date, secciones]
+      sort: [date]
+      default:
+        sort: date
+        order: desc
+    fields:
+      - name: title
+        label: Título
+        type: string
+        required: true
+      - name: date
+        label: Fecha
+        type: date
+        required: true
+      - name: secciones
+        label: Secciones
+        type: select
+        options:
+          multiple: true
+          values:
+            - "#LOA"
+            - Argentina XXI
+            - Horror & Weird
+            - Ensayo
+            - Crónica
+            - Ficción
+            - Literatura Norteamericana
+            - Literatura Inglesa
+            - Literatura Japonesa
+            - Literatura Argentina
+            - Literatura Alemana
+            - Literatura Francesa
+            - Literatura Latinoamericana
+      - name: etiquetas
+        label: Etiquetas (opcional)
+        type: string
+        list: true
+      - name: imagen
+        label: Imagen de portada (opcional)
+        type: image
+      - name: resumen
+        label: Resumen para la portada (opcional)
+        type: text
+      - name: body
+        label: Texto
+        type: rich-text
+
+  - name: este-blog
+    label: Página «Este blog»
+    type: file
+    path: src/este-blog.md
+    fields:
+      - name: layout
+        type: string
+        hidden: true
+        default: pagina.njk
+      - name: title
+        label: Título
+        type: string
+      - name: permalink
+        type: string
+        hidden: true
+      - name: body
+        label: Texto
+        type: rich-text
+
+  - name: pasajes
+    label: Página «Pasajes»
+    type: file
+    path: src/pasajes.md
+    fields:
+      - name: layout
+        type: string
+        hidden: true
+        default: pagina.njk
+      - name: title
+        label: Título
+        type: string
+      - name: permalink
+        type: string
+        hidden: true
+      - name: body
+        label: Texto
+        type: rich-text

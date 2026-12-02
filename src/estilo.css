@@ -1,0 +1,108 @@
+/*
+VOICE: sobria, literaria, como una revista de letras de papel.
+IDEA: la tapa de una revista literaria: cabezal carmín, papel crema, tinta negra.
+PICTURE: el cabezal FAEN enorme en crema sobre carmín, con una línea fina debajo.
+COLOUR and TYPE: carmín #960018, crema #F5EEE1, tinta #15110F. DM Serif Display para títulos, Literata para leer.
+LAYOUT: una columna de lectura de ~680px; listas con filetes finos; bandas carmín arriba y abajo.
+*/
+:root{
+  color-scheme:light;
+  --carmin:#960018;
+  --carmin-hondo:#6e0012;
+  --crema:#f5eee1;
+  --crema-2:#ece2cf;
+  --tinta:#15110f;
+  --gris:#5b524b;
+  --filete:rgba(21,17,15,.18);
+  --titulo:"DM Serif Display",Georgia,"Times New Roman",serif;
+  --texto:"Literata",Georgia,"Times New Roman",serif;
+}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--crema);color:var(--tinta);font:17px/1.65 var(--texto);overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+img{max-width:100%;height:auto;display:block}
+::selection{background:var(--carmin);color:var(--crema)}
+:focus-visible{outline:2px solid var(--carmin);outline-offset:3px}
+
+/* Cabezal */
+.cabecera{background:var(--carmin);color:var(--crema);padding:clamp(28px,6vw,64px) max(5vw,16px) clamp(22px,4vw,40px);text-align:center;border-bottom:6px double var(--crema)}
+.marca{display:inline-flex;flex-direction:column;align-items:center;text-decoration:none;gap:6px}
+.nombre{font:400 clamp(64px,16vw,148px)/.9 var(--titulo);letter-spacing:.02em}
+.sub{font:italic 400 clamp(17px,2.4vw,22px)/1 var(--texto);opacity:.92}
+
+/* Menú */
+.menu{position:sticky;top:0;z-index:5;background:var(--crema);border-bottom:1px solid var(--tinta)}
+.menu-in{display:flex;gap:4px 22px;overflow-x:auto;justify-content:safe center;padding:0 max(5vw,16px);scrollbar-width:none}
+.menu-in::-webkit-scrollbar{display:none}
+.menu a{flex:none;text-decoration:none;font-size:15px;padding:13px 0;border-bottom:2px solid transparent;white-space:nowrap}
+.menu a:hover{color:var(--carmin);border-bottom-color:var(--carmin)}
+
+main{max-width:760px;margin:0 auto;padding:0 max(5vw,16px)}
+
+/* Destacado */
+.destacado{padding:clamp(36px,6vw,64px) 0 clamp(28px,4vw,44px);border-bottom:1px solid var(--tinta)}
+.rotulo{margin:0 0 14px;font:italic 16px var(--texto);color:var(--carmin)}
+.destacado h1{font:400 clamp(36px,6.5vw,56px)/1.05 var(--titulo);margin:8px 0 10px;text-wrap:balance}
+.destacado h1 a{text-decoration:none}
+.destacado h1 a:hover{color:var(--carmin)}
+.dest-ext{font-size:18px;margin:16px 0 22px;max-width:62ch}
+.boton{display:inline-block;background:var(--carmin);color:var(--crema);text-decoration:none;padding:12px 22px;font-size:16px;min-height:44px}
+.boton:hover{background:var(--carmin-hondo)}
+
+.fecha,.item-fecha{color:var(--gris);font-size:14px;margin:0}
+.etiquetas{margin:0;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px}
+.etiquetas a{color:var(--carmin);text-decoration:none}
+.etiquetas a:hover{text-decoration:underline}
+
+/* Listas */
+.bloque{padding:clamp(28px,5vw,52px) 0 clamp(40px,6vw,72px)}
+.bloque-tit{font:400 28px/1.1 var(--titulo);margin:0 0 8px;color:var(--carmin)}
+.pag-tit{font:400 clamp(36px,6vw,52px)/1.05 var(--titulo);margin:0 0 18px;padding-bottom:16px;border-bottom:1px solid var(--tinta);text-wrap:balance}
+.lista{list-style:none;margin:0;padding:0}
+.lista li{padding:22px 0;border-bottom:1px solid var(--filete)}
+.item{display:grid;gap:4px;text-decoration:none;margin-bottom:8px}
+.item-tit{font:400 clamp(24px,3.6vw,30px)/1.15 var(--titulo);text-wrap:balance}
+.item:hover .item-tit{color:var(--carmin)}
+.item-ext{color:var(--gris);font-size:16px}
+.vacio{color:var(--gris);font-style:italic}
+
+.literaturas{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:0 28px}
+.literaturas a{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:16px 0;border-bottom:1px solid var(--filete);text-decoration:none;min-height:44px}
+.literaturas span{font:400 26px/1.1 var(--titulo)}
+.literaturas small{color:var(--gris);font-size:14px;white-space:nowrap}
+.literaturas a:hover span{color:var(--carmin)}
+
+/* Post */
+.nota{padding:clamp(36px,6vw,64px) 0 24px}
+.nota-cab{border-bottom:1px solid var(--tinta);padding-bottom:20px;margin-bottom:30px}
+.nota h1{font:400 clamp(36px,6.5vw,54px)/1.05 var(--titulo);margin:12px 0 12px;text-wrap:balance}
+.portada{margin:0 0 30px}
+.texto{font-size:18px;line-height:1.75}
+.texto h2,.texto h3{font-family:var(--titulo);font-weight:400;line-height:1.15;margin:1.8em 0 .5em}
+.texto h2{font-size:30px}.texto h3{font-size:24px}
+.texto a{color:var(--carmin)}
+.texto blockquote{margin:1.6em 0;padding:0 0 0 1.2em;border-left:3px solid var(--carmin);font-style:italic}
+.texto hr{border:0;text-align:center;margin:2em 0}
+.texto hr::after{content:"✦  ✦  ✦";color:var(--carmin);letter-spacing:.3em}
+.texto img{margin:1.6em auto}
+.pagina h1{font:400 clamp(36px,6vw,52px)/1.05 var(--titulo);margin:0 0 18px}
+
+.vecinos{display:grid;grid-template-columns:1fr 1fr;gap:20px;border-top:1px solid var(--tinta);padding:22px 0 56px}
+.vecinos a{text-decoration:none;font:400 20px/1.2 var(--titulo)}
+.vecinos a:hover{color:var(--carmin)}
+.vecinos span{display:block;font:14px var(--texto);color:var(--gris);margin-bottom:4px}
+.vecinos .sig{text-align:right}
+
+/* Pie */
+.pie{background:var(--carmin);color:var(--crema);text-align:center;padding:36px 16px 40px;border-top:6px double var(--crema)}
+.marca-pie{font:400 40px/1 var(--titulo);text-decoration:none}
+.pie p{margin:8px 0 0;font-size:15px;font-style:italic;opacity:.9}
+
+@media(max-width:600px){
+  body{font-size:16px}
+  .texto{font-size:17px}
+  .menu-in{justify-content:flex-start}
+  .vecinos{grid-template-columns:1fr}
+  .vecinos .sig{text-align:left}
+}

@@ -1,0 +1,14 @@
+---
+permalink: /wp/index.html
+eleventyExcludeFromCollections: true
+---
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>FAEN</title>
+<meta name="robots" content="noindex">
+<script>
+  // Lleva los enlaces viejos de WordPress (faen.ar/wp/?p=123) a la dirección nueva
+  var mapa = {{ redirecciones | dump | safe }};
+  var q = location.search.replace(/^\?/, "").split("&").filter(function (x) { return mapa[x]; })[0];
+  location.replace(q ? mapa[q] : "/");
+</script>
+</head><body><p><a href="/">Ir a FAEN</a></p></body></html>

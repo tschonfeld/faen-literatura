@@ -1,0 +1,14 @@
+---
+layout: base.njk
+title: Apuntes Lit.
+permalink: /apuntes/
+---
+<section class="bloque">
+  <h1 class="pag-tit">Apuntes Lit.</h1>
+  <ul class="literaturas">
+  {% for l in site.literaturas %}
+    {% set n = (collections.posts | enSeccion(l)).length %}
+    <li><a href="/seccion/{{ l | slugify }}/"><span>{{ l | replace("Literatura ", "") }}</span><small>{{ n }} {{ "texto" if n == 1 else "textos" }}</small></a></li>
+  {% endfor %}
+  </ul>
+</section>
