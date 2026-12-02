@@ -2,6 +2,8 @@
   "titulo": "FAEN",
   "subtitulo": "Literatura",
   "url": "https://faen.ar",
+  "descripcion": "FAEN — Literatura. Ensayos, crónicas, ficción y apuntes sobre literatura argentina y del mundo.",
+  "imagenRedes": "/imagenes/faen-redes.png",
   "menu": [
     "#LOA",
     "Argentina XXI",

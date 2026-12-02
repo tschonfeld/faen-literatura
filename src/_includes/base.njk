@@ -3,8 +3,30 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{% if title %}{{ title }} · {% endif %}{{ site.titulo }}</title>
-<meta name="description" content="{{ site.titulo }} — {{ site.subtitulo }}">
+{%- set esPost = page.inputPath and ("/posts/" in page.inputPath) %}
+{%- set tituloPag = (title + " · " + site.titulo) if title else (site.titulo + " — " + site.subtitulo) %}
+{%- set desc = (content | descripcion(resumen)) if ('<div class="texto">' in content) else site.descripcion %}
+{%- set img = imagen or (content | primeraImagen if esPost else "") or site.imagenRedes %}
+{%- set urlPag = page.url | absoluta(site.url) %}
+<title>{{ tituloPag }}</title>
+<meta name="description" content="{{ desc }}">
+<link rel="canonical" href="{{ urlPag }}">
+<meta property="og:site_name" content="{{ site.titulo }} — {{ site.subtitulo }}">
+<meta property="og:locale" content="es_AR">
+<meta property="og:type" content="{{ 'article' if esPost else 'website' }}">
+<meta property="og:title" content="{{ title or site.titulo + ' — ' + site.subtitulo }}">
+<meta property="og:description" content="{{ desc }}">
+<meta property="og:url" content="{{ urlPag }}">
+<meta property="og:image" content="{{ img | absoluta(site.url) }}">
+{%- if esPost %}
+<meta property="article:published_time" content="{{ page.date | fechaCompleta }}">
+{%- for s in secciones %}
+<meta property="article:section" content="{{ s }}">
+{%- endfor %}
+{%- endif %}
+<meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" type="application/atom+xml" title="{{ site.titulo }} — {{ site.subtitulo }}" href="/feed.xml">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap" rel="stylesheet">
@@ -24,6 +46,7 @@
     <a href="/apuntes/">Apuntes Lit.</a>
     <a href="/pasajes/">Pasajes</a>
     <a href="/este-blog/">Este blog</a>
+    <a class="menu-buscar" href="/buscar/" aria-label="Buscar"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Buscar</span></a>
   </div>
 </nav>
 <main>
@@ -32,6 +55,7 @@
 <footer class="pie">
   <a class="marca-pie" href="/">{{ site.titulo }}</a>
   <p>{{ site.subtitulo }} · {{ "now" | fechaAnio }}</p>
+  <p class="pie-links"><a href="/feed.xml">RSS</a> · <a href="/buscar/">Buscar</a></p>
 </footer>
 </body>
 </html>

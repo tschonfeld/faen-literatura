@@ -1,0 +1,22 @@
+---
+layout: base.njk
+title: Buscar
+permalink: /buscar/
+eleventyExcludeFromCollections: true
+---
+<section class="bloque buscador">
+  <h1 class="pag-tit">Buscar</h1>
+  <form class="busca-form" role="search" action="/buscar/" method="get">
+    <label class="visual-oculto" for="q">Buscar en FAEN</label>
+    <input id="q" name="q" type="search" placeholder="Un autor, un libro, una ciudad…" autocomplete="off" autofocus>
+    <button class="boton" type="submit">Buscar</button>
+  </form>
+  <p class="busca-estado" id="estado" aria-live="polite"></p>
+  <ol class="lista" id="resultados"></ol>
+  <noscript><p class="vacio">El buscador necesita JavaScript.</p></noscript>
+  <div class="busca-sug" id="sugerencias">
+    <p class="rotulo">Secciones</p>
+    <p class="etiquetas">{% for s in todasSecciones %}<a href="/seccion/{{ s | slugify }}/">{{ s }}</a>{% endfor %}</p>
+  </div>
+</section>
+<script src="/buscar.js" defer></script>

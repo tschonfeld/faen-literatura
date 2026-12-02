@@ -106,3 +106,21 @@ main{max-width:760px;margin:0 auto;padding:0 max(5vw,16px)}
   .vecinos{grid-template-columns:1fr}
   .vecinos .sig{text-align:left}
 }
+
+/* Buscador */
+.visual-oculto{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.menu-buscar{display:inline-flex;align-items:center;gap:6px}
+.menu-buscar svg{flex:none}
+.busca-form{display:flex;gap:8px;margin:0 0 14px}
+.busca-form input{flex:1;font:18px var(--texto);color:var(--tinta);background:#fffaf1;border:1px solid var(--tinta);border-radius:0;padding:10px 14px;min-height:48px;-webkit-appearance:none;appearance:none}
+.busca-form input:focus{outline:2px solid var(--carmin);outline-offset:0;border-color:var(--carmin)}
+.busca-form .boton{border:0;cursor:pointer;font-family:var(--texto)}
+.busca-estado{color:var(--gris);font-size:15px;margin:0 0 4px;min-height:1.5em}
+.busca-sug{margin-top:24px}
+.buscador mark{background:rgba(150,0,24,.14);color:inherit;padding:0 1px}
+.pie-links{font-style:normal!important}
+.pie-links a{text-decoration:none;border-bottom:1px solid rgba(245,238,225,.5)}
+.pie-links a:hover{border-bottom-color:var(--crema)}
+@media(max-width:600px){
+  .busca-form .boton{padding:12px 16px}
+}
