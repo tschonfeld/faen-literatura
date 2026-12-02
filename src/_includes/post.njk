@@ -4,17 +4,69 @@ layout: base.njk
 {%- set todos = collections.posts -%}
 {%- set nuevo = todos | getPreviousCollectionItem(page) -%}
 {%- set viejo = todos | getNextCollectionItem(page) -%}
+{%- set actual = todos | getCollectionItem(page) -%}
+{%- set laSerie = (collections.series | serieDe(serie)) if serie else null -%}
+{%- set urlAbs = page.url | absoluta(site.url) -%}
+<div class="progreso" aria-hidden="true"><span id="progreso"></span></div>
 <article class="nota">
   <header class="nota-cab">
     {% if secciones %}<p class="etiquetas">{% for s in secciones %}<a href="/seccion/{{ s | slugify }}/">{{ s }}</a>{% endfor %}</p>{% endif %}
     <h1>{{ title }}</h1>
-    <p class="fecha"><time datetime="{{ page.date | fechaISO }}">{{ page.date | fecha }}</time></p>
+    <p class="fecha"><time datetime="{{ page.date | fechaISO }}">{{ page.date | fecha }}</time> · {{ content | minutos }} min de lectura</p>
+    {% if laSerie %}<p class="serie-cab">Serie <a href="/serie/{{ laSerie.slug }}/">{{ laSerie.nombre }}</a>{% if orden %} · parte {{ orden }} de {{ laSerie.posts.length }}{% endif %}</p>{% endif %}
+    <div class="lectura" role="group" aria-label="Opciones de lectura">
+      <button type="button" data-letra="-1" aria-label="Letra más chica">A−</button>
+      <button type="button" data-letra="1" aria-label="Letra más grande">A+</button>
+    </div>
   </header>
   {% if imagen %}<figure class="portada"><img src="{{ imagen }}" alt=""></figure>{% endif %}
   <div class="texto">
     {{ content | safe }}
   </div>
 </article>
+
+<aside class="compartir" aria-label="Compartir">
+  <p class="rotulo">Compartir</p>
+  <div class="compartir-in">
+    <a href="https://wa.me/?text={{ (title + ' ' + urlAbs) | urlencode }}" target="_blank" rel="noopener">WhatsApp</a>
+    <a href="https://x.com/intent/post?text={{ title | urlencode }}&url={{ urlAbs | urlencode }}" target="_blank" rel="noopener">X</a>
+    <a href="https://www.facebook.com/sharer/sharer.php?u={{ urlAbs | urlencode }}" target="_blank" rel="noopener">Facebook</a>
+    <a href="https://t.me/share/url?url={{ urlAbs | urlencode }}&text={{ title | urlencode }}" target="_blank" rel="noopener">Telegram</a>
+    <a href="mailto:?subject={{ title | urlencode }}&body={{ urlAbs | urlencode }}">Mail</a>
+    <button type="button" class="copiar" data-url="{{ urlAbs }}">Copiar enlace</button>
+    <button type="button" class="nativo" data-url="{{ urlAbs }}" data-titulo="{{ title }}" hidden>Compartir…</button>
+  </div>
+</aside>
+
+{% if laSerie %}
+<nav class="serie" aria-label="Serie {{ laSerie.nombre }}">
+  <p class="rotulo">Serie</p>
+  <h2><a href="/serie/{{ laSerie.slug }}/">{{ laSerie.nombre }}</a></h2>
+  <ol>
+  {% for p in laSerie.posts %}
+    <li>{% if p.url == page.url %}<span aria-current="page">{{ p.data.title }}</span>{% else %}<a href="{{ p.url }}">{{ p.data.title }}</a>{% endif %}</li>
+  {% endfor %}
+  </ol>
+</nav>
+{% endif %}
+
+{%- set rel = todos | relacionados(actual) if actual else [] %}
+{% if rel.length %}
+<section class="relacionados">
+  <h2 class="bloque-tit">Seguí leyendo</h2>
+  <ol class="lista">
+  {% for p in rel %}
+    <li>
+      <a class="item" href="{{ p.url }}">
+        <span class="item-fecha">{{ p.date | fecha }}</span>
+        <span class="item-tit">{{ p.data.title }}</span>
+      </a>
+    </li>
+  {% endfor %}
+  </ol>
+</section>
+{% endif %}
+
 <nav class="vecinos" aria-label="Otros posts">
   {% if viejo %}<a class="ant" href="{{ viejo.url }}"><span>Anterior</span>{{ viejo.data.title }}</a>{% else %}<span></span>{% endif %}
   {% if nuevo %}<a class="sig" href="{{ nuevo.url }}"><span>Siguiente</span>{{ nuevo.data.title }}</a>{% endif %}

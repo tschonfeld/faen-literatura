@@ -10,6 +10,8 @@ etiquetas:
   - "Antología de cuentos de terror"
   - "Literatura Inglesa"
   - "Terror"
+serie: "ACT: antología de cuentos de terror"
+orden: 5
 ---
 
 "El vampiro" de John William Polidori

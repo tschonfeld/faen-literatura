@@ -9,6 +9,8 @@ etiquetas:
   - "Literatura Española"
   - "Lope de Vega"
   - "Terror"
+serie: "ACT: antología de cuentos de terror"
+orden: 1
 ---
 
 "La posada de mal hospedaje"

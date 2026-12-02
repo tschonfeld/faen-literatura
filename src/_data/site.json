@@ -20,5 +20,10 @@
     "Literatura Alemana",
     "Literatura Francesa",
     "Literatura Latinoamericana"
-  ]
+  ],
+  "instagram": "faen.lit",
+  "newsletter": {
+    "servicio": "buttondown",
+    "usuario": ""
+  }
 }

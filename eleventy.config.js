@@ -11,10 +11,63 @@ export default function (cfg) {
   cfg.addPassthroughCopy({ "src/CNAME": "CNAME" });
   cfg.addPassthroughCopy({ "src/buscar.js": "buscar.js" });
   cfg.addPassthroughCopy({ "src/favicon.svg": "favicon.svg" });
+  cfg.addPassthroughCopy({ "src/faen.js": "faen.js" });
 
   // Todos los posts, del más nuevo al más viejo
   cfg.addCollection("posts", (api) =>
     api.getFilteredByGlob("src/posts/*.md").sort((a, b) => b.date - a.date)
+  );
+
+  // Series: { nombre, slug, posts (ordenados por "orden" y fecha) }
+  const porOrden = (a, b) =>
+    (a.data.orden ?? 1e9) - (b.data.orden ?? 1e9) || a.date - b.date;
+  cfg.addCollection("series", (api) => {
+    const mapa = new Map();
+    for (const p of api.getFilteredByGlob("src/posts/*.md")) {
+      const n = p.data.serie;
+      if (!n) continue;
+      if (!mapa.has(n)) mapa.set(n, []);
+      mapa.get(n).push(p);
+    }
+    return [...mapa]
+      .map(([nombre, posts]) => ({ nombre, slug: cfg.getFilter("slugify")(nombre), posts: posts.sort(porOrden) }))
+      .sort((a, b) => b.posts.at(-1).date - a.posts.at(-1).date);
+  });
+  cfg.addFilter("serieDe", (series, nombre) => series.find((s) => s.nombre === nombre));
+
+  // Posts relacionados: comparten etiquetas (2 pts) y secciones (1 pt).
+  // Excluye los de la misma serie y trae como mucho uno de cada serie.
+  cfg.addFilter("relacionados", (posts, actual, n = 3) => {
+    const et = new Set(actual.data.etiquetas || []);
+    const se = new Set(actual.data.secciones || []);
+    return posts
+      .filter((p) => p.url !== actual.url)
+      // los de la misma serie ya aparecen en el recuadro de la serie
+      .filter((p) => !actual.data.serie || p.data.serie !== actual.data.serie)
+      .map((p) => {
+        let pts = 0;
+        for (const e of p.data.etiquetas || []) if (et.has(e)) pts += 2;
+        for (const s of p.data.secciones || []) if (se.has(s)) pts += 1;
+        return { p, pts };
+      })
+      .filter((x) => x.pts > 0)
+      .sort((a, b) => b.pts - a.pts || b.p.date - a.p.date)
+      // como mucho un texto de cada serie, para variar
+      .filter(function (x) {
+        const s = x.p.data.serie;
+        if (!s) return true;
+        this.vistas = this.vistas || new Set();
+        if (this.vistas.has(s)) return false;
+        this.vistas.add(s);
+        return true;
+      }, {})
+      .slice(0, n)
+      .map((x) => x.p);
+  });
+
+  // Minutos de lectura (~220 palabras por minuto)
+  cfg.addFilter("minutos", (html) =>
+    Math.max(1, Math.round(plano(html).split(" ").length / 220))
   );
 
   cfg.addFilter("fecha", (d) => fecha.format(new Date(d)));

@@ -9,6 +9,8 @@ etiquetas:
   - "Antología de cuentos de terror"
   - "Literatura Francesa"
   - "Terror"
+serie: "ACT: antología de cuentos de terror"
+orden: 3
 ---
 
 “Rodrigo o La torre encantada” de Donatien Alphonse Francois de Sade (Marqués de Sade)

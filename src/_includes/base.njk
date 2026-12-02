@@ -27,6 +27,16 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="alternate" type="application/atom+xml" title="{{ site.titulo }} — {{ site.subtitulo }}" href="/feed.xml">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#960018">
+<script>
+  // Tema y tamaño de letra guardados (antes de pintar, para que no parpadee)
+  (function () {
+    var d = document.documentElement, t = null, l = 0;
+    try { t = localStorage.getItem("faen-tema"); l = +localStorage.getItem("faen-letra") || 0; } catch (e) {}
+    if (t) d.setAttribute("data-tema", t);
+    if (l) d.style.setProperty("--letra-extra", l * 2 + "px");
+  })();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap" rel="stylesheet">
@@ -45,17 +55,34 @@
     {% for s in site.menu %}<a href="/seccion/{{ s | slugify }}/">{{ s }}</a>{% endfor %}
     <a href="/apuntes/">Apuntes Lit.</a>
     <a href="/pasajes/">Pasajes</a>
+    <a href="/series/">Series</a>
     <a href="/este-blog/">Este blog</a>
     <a class="menu-buscar" href="/buscar/" aria-label="Buscar"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Buscar</span></a>
+    <button type="button" class="menu-tema" id="tema" aria-label="Cambiar a modo oscuro" title="Modo claro / oscuro"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
   </div>
 </nav>
 <main>
 {{ content | safe }}
 </main>
+{% if site.newsletter.usuario %}
+<section class="suscribite" aria-labelledby="suscribite-tit">
+  <div class="suscribite-in">
+    <h2 id="suscribite-tit">Recibí los textos nuevos por mail</h2>
+    <p>Un correo cada vez que hay algo nuevo en {{ site.titulo }}. Sin spam; te das de baja cuando quieras.</p>
+    <form class="suscribite-form" action="https://buttondown.com/api/emails/embed-subscribe/{{ site.newsletter.usuario }}" method="post" target="_blank">
+      <label class="visual-oculto" for="sus-mail">Tu mail</label>
+      <input id="sus-mail" type="email" name="email" placeholder="tu@mail.com" required autocomplete="email">
+      <input type="hidden" name="embed" value="1">
+      <button class="boton" type="submit">Suscribirme</button>
+    </form>
+  </div>
+</section>
+{% endif %}
 <footer class="pie">
   <a class="marca-pie" href="/">{{ site.titulo }}</a>
   <p>{{ site.subtitulo }} · {{ "now" | fechaAnio }}</p>
-  <p class="pie-links"><a href="/feed.xml">RSS</a> · <a href="/buscar/">Buscar</a></p>
+  <p class="pie-links">{% if site.instagram %}<a href="https://www.instagram.com/{{ site.instagram }}/" target="_blank" rel="noopener">Instagram @{{ site.instagram }}</a> · {% endif %}<a href="/feed.xml">RSS</a> · <a href="/buscar/">Buscar</a></p>
 </footer>
+<script src="/faen.js" defer></script>
 </body>
 </html>

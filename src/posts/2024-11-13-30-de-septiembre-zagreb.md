@@ -6,6 +6,8 @@ secciones:
 etiquetas:
   - "Erasmus"
   - "Viajes"
+serie: "Erasmus: diario de viaje"
+orden: 2
 ---
 
 Zagreb de noche. El frío del aeropuerto, la incertidumbre de una valija que recorrió tanto como yo. La noche de Croacia, primeros pasos en Europa: la sensación de “llegué, estoy acá, después de tanto tiempo”. La acción, los pies en la tierra. No confío en Uber, no sé bien cómo se maneja la cuestión. Me acerco a un bus, conozco a unos griegos que vinieron de intercambio. Nos subimos al bus. En una hora estoy en la estación de buses.

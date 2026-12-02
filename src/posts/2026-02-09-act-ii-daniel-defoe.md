@@ -10,6 +10,8 @@ etiquetas:
   - "Daniel Defoe"
   - "Literatura Inglesa"
   - "Terror"
+serie: "ACT: antología de cuentos de terror"
+orden: 2
 ---
 
 "La aparición de Mrs. Veal" de Daniel Defoe

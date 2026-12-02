@@ -1,0 +1,25 @@
+---
+layout: base.njk
+pagination:
+  data: collections.series
+  size: 1
+  alias: laSerie
+permalink: "/serie/{{ laSerie.slug }}/"
+eleventyComputed:
+  title: "{{ laSerie.nombre }}"
+---
+<section class="bloque">
+  <p class="rotulo"><a href="/series/">Series</a></p>
+  <h1 class="pag-tit">{{ laSerie.nombre }}</h1>
+  <ol class="lista lista-serie">
+  {% for p in laSerie.posts %}
+    <li>
+      <a class="item" href="{{ p.url }}">
+        <span class="item-fecha">Parte {{ loop.index }} · {{ p.date | fecha }}</span>
+        <span class="item-tit">{{ p.data.title }}</span>
+        <span class="item-ext">{{ p | extracto(28) }}</span>
+      </a>
+    </li>
+  {% endfor %}
+  </ol>
+</section>

@@ -6,6 +6,8 @@ secciones:
 etiquetas:
   - "Erasmus"
   - "Viajes"
+serie: "Erasmus: diario de viaje"
+orden: 5
 ---
 
 Algún lugar entre Padua y Bolonia, donde todo es verde y amarillo y naranja. Todo es de una maravilla otoñal. Y también es mío: el otoño me pertenece tanto como a cualquiera. Desde la ventana del bus puede observarse un campo llano, con poca vegetación. La mirada se pierde entre los matorrales. De pronto, una liebre o animal similar. Comienza la carrera. Se sabe muy bien que el animalito no podrá alcanzarme, pues estoy encerrado en un contenedor de movimiento constante y antinatural. No importa. La liebre da pelea, acelera el paso, y el sentimiento es de pura, genuina libertad. ¿Quién pudiera ser una liebre italiana, corriendo en los campos boloñeses? ¿Acaso existe algo más puro que ese espectáculo? La liebre se pierde de vista. Yo registro.
