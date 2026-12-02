@@ -18,3 +18,9 @@ Para borrarlo: menú «⋯» del post → *Delete*.
 - Las imágenes se suben desde el botón de imagen del editor.
 - *Resumen* es opcional: si lo dejás vacío, la portada muestra el primer párrafo.
 - Las secciones del menú y las literaturas de «Apuntes Lit.» están en `src/_data/site.json`.
+
+## Funciones del sitio
+
+- **Buscador** en `/buscar/`: busca en títulos, secciones, etiquetas y texto, sin importar tildes. Se actualiza solo con cada post nuevo.
+- **Vista previa en redes** (WhatsApp, Facebook, X): cada post muestra su título y el comienzo del texto. La imagen es la primera del post o, si no tiene, `src/imagenes/faen-redes.png`.
+- **RSS** en `/feed.xml` (los últimos 20 posts) y **sitemap** en `/sitemap.xml` para Google.

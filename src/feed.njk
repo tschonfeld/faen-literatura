@@ -1,0 +1,30 @@
+---
+permalink: /feed.xml
+eleventyExcludeFromCollections: true
+---
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="es">
+  <title>{{ site.titulo }} — {{ site.subtitulo }}</title>
+  <subtitle>{{ site.descripcion }}</subtitle>
+  <link href="{{ site.url }}/feed.xml" rel="self"/>
+  <link href="{{ site.url }}/"/>
+  <id>{{ site.url }}/</id>
+  {%- if collections.posts.length %}
+  <updated>{{ collections.posts[0].date | fechaCompleta }}</updated>
+  {%- endif %}
+  <author><name>{{ site.titulo }}</name></author>
+  {%- for p in collections.posts | head(20) %}
+  {%- set url = p.url | absoluta(site.url) %}
+  <entry>
+    <title>{{ p.data.title }}</title>
+    <link href="{{ url }}"/>
+    <id>{{ url }}</id>
+    <updated>{{ p.date | fechaCompleta }}</updated>
+    {%- for s in p.data.secciones %}
+    <category term="{{ s }}"/>
+    {%- endfor %}
+    <summary>{{ p | extracto(55) | plano }}</summary>
+    <content type="html">{{ p.templateContent | htmlAbsoluto(site.url) }}</content>
+  </entry>
+  {%- endfor %}
+</feed>

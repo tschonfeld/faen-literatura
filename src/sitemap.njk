@@ -1,0 +1,12 @@
+---
+permalink: /sitemap.xml
+eleventyExcludeFromCollections: true
+---
+<?xml version="1.0" encoding="utf-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+{%- for p in collections.all %}
+{%- if p.url and not ("404" in p.url) and not p.url.startsWith("/wp/") %}
+  <url><loc>{{ p.url | absoluta(site.url) }}</loc>{% if "/posts/" in p.inputPath %}<lastmod>{{ p.date | fechaISO }}</lastmod>{% endif %}</url>
+{%- endif %}
+{%- endfor %}
+</urlset>
