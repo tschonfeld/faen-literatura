@@ -14,8 +14,17 @@ export default function (cfg) {
   cfg.addPassthroughCopy({ "src/faen.js": "faen.js" });
 
   // Todos los posts, del más nuevo al más viejo
-  cfg.addCollection("posts", (api) =>
-    api.getFilteredByGlob("src/posts/*.md").sort((a, b) => b.date - a.date)
+  // (los marcados como «Borrador» en Pages CMS no se publican)
+  const publicados = (api) =>
+    api.getFilteredByGlob("src/posts/*.md").filter((p) => !p.data.borrador);
+  cfg.addCollection("posts", (api) => publicados(api).sort((a, b) => b.date - a.date));
+
+  // Post de portada: el último marcado «Destacar en portada» o, si no hay, el más nuevo
+  cfg.addFilter("destacado", (posts) => posts.find((p) => p.data.destacado) || posts[0]);
+  cfg.addFilter("sin", (posts, quitar) => posts.filter((p) => p !== quitar));
+  // Secciones que tienen al menos un post, en el orden del menú
+  cfg.addFilter("seccionesConPosts", (todas, posts) =>
+    todas.filter((s) => posts.some((p) => (p.data.secciones || []).includes(s)))
   );
 
   // Series: { nombre, slug, posts (ordenados por "orden" y fecha) }
@@ -23,7 +32,7 @@ export default function (cfg) {
     (a.data.orden ?? 1e9) - (b.data.orden ?? 1e9) || a.date - b.date;
   cfg.addCollection("series", (api) => {
     const mapa = new Map();
-    for (const p of api.getFilteredByGlob("src/posts/*.md")) {
+    for (const p of publicados(api)) {
       const n = p.data.serie;
       if (!n) continue;
       if (!mapa.has(n)) mapa.set(n, []);
@@ -81,8 +90,7 @@ export default function (cfg) {
     if (post.data.resumen) return post.data.resumen;
     const html = post.templateContent || post.content || "";
     const primero = (html.match(/<p>([\s\S]*?)<\/p>/) || [, html])[1];
-    const txt = primero
-      .replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+    const txt = plano(primero);
     const w = txt.split(" ");
     return w.length > n ? w.slice(0, n).join(" ") + "…" : txt;
   });
