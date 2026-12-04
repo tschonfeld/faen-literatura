@@ -8,10 +8,12 @@ permalink: "/seccion/{{ seccion | slugify }}/"
 eleventyComputed:
   title: "{{ seccion }}"
 ---
-<section class="bloque">
-  <h1 class="pag-tit">{{ seccion }}</h1>
+<section class="bloque bloque-ancho">
   {% set lista = collections.posts | enSeccion(seccion) %}
+  <p class="rotulo">Sección</p>
+  <h1 class="pag-tit">{{ seccion }} <small>{{ lista.length }} {{ "texto" if lista.length == 1 else "textos" }}</small></h1>
   {% if lista.length %}
+    {% set paginar = 12 %}
     {% include "lista.njk" %}
   {% else %}
     <p class="vacio">Todavía no hay textos en esta sección.</p>
