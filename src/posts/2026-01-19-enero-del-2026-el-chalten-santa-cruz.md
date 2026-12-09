@@ -7,6 +7,8 @@ etiquetas:
   - "Argentina"
   - "Nacional"
   - "Viajes"
+lugares:
+  - "El Chaltén"
 ---
 
 Un capricho, o quizás la fortuna. El Chaltén me encontró desde lejos, aún en Buenos Aires, lastimado por un año convulso. Estuvo presente en las esperas, en el vuelo, en las horas perdidas. La expectativa no excedió a la naturalidad; lo que ganó, una vez más, fue tomar las cosas por lo que son.

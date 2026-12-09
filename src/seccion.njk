@@ -11,6 +11,7 @@ eleventyComputed:
 <section class="bloque">
   <h1 class="pag-tit">{{ seccion }}</h1>
   {% set lista = collections.posts | enSeccion(seccion) %}
+  {% if seccion == "Crónica" %}{% include "mapa.njk" %}{% endif %}
   {% if lista.length %}
     {% include "lista.njk" %}
   {% else %}

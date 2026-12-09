@@ -8,6 +8,8 @@ etiquetas:
   - "Viajes"
 serie: "Erasmus: diario de viaje"
 orden: 3
+lugares:
+  - "Krk"
 ---
 
 No tanto el comienzo de la aventura como el de la cotidianeidad. No supe que estaba en la Isla de Krk hasta que lo leí en el mapa. La noche anterior salí por primera vez del departamento. Acepté un bar con mis compañeros de piso, los italianos, Giuseppe y Francesco.. Tomamos unas cervezas, bajamos a un sótano, conversé mucho con una chica de Grecia sobre literatura y biología marina. Saqué entradas para un bus al que dos españoles, Crespo y Nacho, los habían invitado. A las siete de la mañana estaba en la estación. Unos minutos después, sentado junto a una chica, Sofía. El bus se llenó de españoles; tal vez quince, veinte. Muchos me saludaron en inglés o en italiano. Yo les respondí hola cómo estás.

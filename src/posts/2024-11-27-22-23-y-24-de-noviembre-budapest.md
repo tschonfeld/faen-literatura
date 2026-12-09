@@ -8,6 +8,8 @@ etiquetas:
   - "Viajes"
 serie: "Erasmus: diario de viaje"
 orden: 7
+lugares:
+  - "Budapest"
 ---
 
 Espacio de la belleza, espacio de la melancolía. Budapest se erige indescifrable, caótica como mi llegada: un bus con demasiadas paradas, el retraso del avión, problemas en el embarque. Nada de eso importa: la promesa húngara le gana a los embates de las circunstancias.

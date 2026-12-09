@@ -1,0 +1,35 @@
+---
+layout: base.njk
+---
+<article class="sobre">
+  <header class="sobre-cab revelar">
+    <p class="rotulo">{{ site.titulo }} — {{ site.subtitulo }}</p>
+    <h1>{{ title }}</h1>
+    {% if bajada %}<p class="sobre-bajada">{{ bajada }}</p>{% endif %}
+  </header>
+  <div class="sobre-cuerpo{% if foto %} con-foto{% endif %}">
+    {% if foto %}
+    <figure class="sobre-foto revelar">
+      <img src="{{ foto }}" alt="{{ epigrafe or 'Foto de FAEN' }}">
+      {% if epigrafe %}<figcaption>{{ epigrafe }}</figcaption>{% endif %}
+    </figure>
+    {% endif %}
+    <div class="texto revelar">
+      {{ content | safe }}
+    </div>
+  </div>
+  {% if fotos and fotos.length %}
+  <section class="sobre-fotos" aria-label="Fotos">
+    <div class="galeria-grid">
+    {% for f in fotos %}{% if f.imagen %}
+      <figure class="revelar"><button type="button" class="foto-abrir" data-src="{{ f.imagen }}" data-epigrafe="{{ f.epigrafe }}"><img src="{{ f.imagen }}" alt="{{ f.epigrafe }}" loading="lazy"></button>{% if f.epigrafe %}<figcaption>{{ f.epigrafe }}</figcaption>{% endif %}</figure>
+    {% endif %}{% endfor %}
+    </div>
+  </section>
+  {% endif %}
+  <nav class="sobre-sigue revelar" aria-label="Para empezar">
+    <a href="/archivo/"><span class="rotulo">Recorrer</span>El archivo completo</a>
+    <a href="/series/"><span class="rotulo">Leer de corrido</span>Las series</a>
+    <a href="/azar/"><span class="rotulo">Dejarse llevar</span>Un texto al azar</a>
+  </nav>
+</article>

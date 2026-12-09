@@ -1,10 +1,10 @@
-{#- Lista de posts. Recibe: lista -#}
-<ol class="lista">
+{#- Lista de posts. Recibe: lista (y opcional: columnas) -#}
+<ol class="lista{% if columnas %} lista-cols{% endif %}">
 {% for p in lista %}
-  <li>
+  <li class="revelar">
     <a class="item" href="{{ p.url }}">
       <span class="item-fecha">{{ p.date | fecha }}</span>
-      <span class="item-tit">{{ p.data.title }}</span>
+      <span class="item-tit" style="view-transition-name:t-{{ p.fileSlug | slugify }}">{{ p.data.title }}</span>
       <span class="item-ext">{{ p | extracto(28) }}</span>
     </a>
     {% if p.data.secciones %}<p class="etiquetas">{% for s in p.data.secciones %}<a href="/seccion/{{ s | slugify }}/">{{ s }}</a>{% endfor %}</p>{% endif %}

@@ -1,0 +1,9 @@
+{#- Portada tipográfica de una serie. Recibe: laSerie, est, grande (opcional) -#}
+<div class="tapa{% if grande %} tapa-grande{% endif %}{% if est.imagen %} con-imagen{% endif %}" style="--serie-fuente:{{ est.fuente }};--serie-color:{{ est.color }}">
+  {% if est.imagen %}<img class="tapa-img" src="{{ est.imagen }}" alt="" loading="lazy">{% endif %}
+  <div class="tapa-in">
+    <span class="tapa-sello">Serie · {{ laSerie.posts.length }} textos</span>
+    {% if grande %}<h1 class="tapa-tit">{{ laSerie.nombre }}</h1>{% else %}<span class="tapa-tit">{{ laSerie.nombre }}</span>{% endif %}
+    <span class="tapa-fechas">{{ laSerie.posts[0].date | fechaAnio2 }}{% if (laSerie.posts | last).date | fechaAnio2 != laSerie.posts[0].date | fechaAnio2 %}–{{ (laSerie.posts | last).date | fechaAnio2 }}{% endif %}</span>
+  </div>
+</div>

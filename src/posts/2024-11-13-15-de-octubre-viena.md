@@ -8,6 +8,8 @@ etiquetas:
   - "Viajes"
 serie: "Erasmus: diario de viaje"
 orden: 4
+lugares:
+  - "Viena"
 ---
 
 Primera vez en Viena. Digo primera vez con la certeza de que volveré. Estuve solamente algunas horas, por diferentes motivos que retrasaron la salida de Bratislava. Las sensaciones fueron muchas, las palabras quedan cortas, una sola idea se fija en la mente: volver, volver y volver. Viena tiene la potencialidad de ser una ciudad mágica para recorrer, para perderse, para encontrar ciertas cosas que creía perdidas. Pasamos por un palacio, con un gran jardín.
