@@ -1,21 +1,33 @@
 ---
 layout: base.njk
 ---
-{%- set primero = collections.posts[0] -%}
+{%- set primero = collections.posts | destacado -%}
 {% if primero %}
-<section class="destacado">
+{%- set img = primero.data.imagen or (primero.templateContent | primeraImagen) %}
+<section class="destacado{% if img %} con-imagen{% endif %}">
   <div class="dest-in">
-    <p class="rotulo">Lo último</p>
+    <p class="rotulo">{{ "Destacado" if primero.data.destacado else "Lo último" }}</p>
     {% if primero.data.secciones %}<p class="etiquetas">{% for s in primero.data.secciones %}<a href="/seccion/{{ s | slugify }}/">{{ s }}</a>{% endfor %}</p>{% endif %}
     <h1><a href="{{ primero.url }}">{{ primero.data.title }}</a></h1>
-    <p class="fecha">{{ primero.date | fecha }}</p>
+    <p class="fecha">{{ primero.date | fecha }} · {{ primero.templateContent | minutos }} min de lectura</p>
     <p class="dest-ext">{{ primero | extracto(55) }}</p>
     <a class="boton" href="{{ primero.url }}">Seguir leyendo</a>
   </div>
+  {% if img %}<a class="dest-img" href="{{ primero.url }}" tabindex="-1" aria-hidden="true"><img src="{{ img }}" alt=""></a>{% endif %}
 </section>
 {% endif %}
-<section class="bloque">
-  <h2 class="bloque-tit">Anteriores</h2>
-  {% set lista = collections.posts.slice(1) %}
+<section class="bloque bloque-ancho">
+  {%- set lista = collections.posts | sin(primero) %}
+  <div class="bloque-cab">
+    <h2 class="bloque-tit">Anteriores</h2>
+    <p class="filtro-estado" id="filtro-estado" aria-live="polite"></p>
+  </div>
+  <div class="filtros" role="group" aria-label="Filtrar por sección" hidden>
+    <button type="button" data-filtro="" aria-pressed="true">Todo</button>
+    {%- for s in todasSecciones | seccionesConPosts(lista) %}
+    <button type="button" data-filtro="{{ s | slugify }}" aria-pressed="false">{{ s | replace("Literatura ", "Lit. ") }}</button>
+    {%- endfor %}
+  </div>
+  {% set paginar = 12 %}
   {% include "lista.njk" %}
 </section>
