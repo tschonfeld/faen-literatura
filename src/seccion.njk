@@ -12,6 +12,7 @@ eleventyComputed:
   {% set lista = collections.posts | enSeccion(seccion) %}
   <p class="rotulo">Sección</p>
   <h1 class="pag-tit">{{ seccion }} <small>{{ lista.length }} {{ "texto" if lista.length == 1 else "textos" }}</small></h1>
+  {% if seccion == "Crónica" %}{% include "mapa.njk" %}{% endif %}
   {% if lista.length %}
     {% set paginar = 12 %}
     {% include "lista.njk" %}

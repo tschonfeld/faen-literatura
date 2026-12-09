@@ -1,0 +1,24 @@
+---
+title: Un texto al azar
+permalink: /azar/
+eleventyExcludeFromCollections: true
+---
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Un texto al azar · FAEN</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+  // Elige un texto cualquiera (y evita repetir el anterior)
+  var urls = [{% for p in collections.posts %}"{{ p.url }}"{% if not loop.last %},{% endif %}{% endfor %}];
+  var antes = null;
+  try { antes = sessionStorage.getItem("faen-azar"); } catch (e) {}
+  var ref = document.referrer ? new URL(document.referrer).pathname : "";
+  var opciones = urls.filter(function (u) { return u !== antes && u !== ref; });
+  var u = (opciones.length ? opciones : urls)[Math.floor(Math.random() * (opciones.length || urls.length))];
+  try { sessionStorage.setItem("faen-azar", u); } catch (e) {}
+  location.replace(u);
+</script>
+</head><body style="background:#f5eee1;font-family:Georgia,serif;text-align:center;padding:20vh 16px">
+<p>Buscando un texto…</p>
+<noscript><ul style="list-style:none;padding:0">{% for p in collections.posts %}<li><a href="{{ p.url }}">{{ p.data.title }}</a></li>{% endfor %}</ul></noscript>
+</body></html>

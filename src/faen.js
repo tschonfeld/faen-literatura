@@ -1,5 +1,6 @@
 // FAEN: menú, opciones de lectura, filtros de la portada, guardados,
-// índice, volver arriba, retomar la lectura, barra de progreso y compartir.
+// índice, volver arriba, retomar la lectura, barra de progreso, compartir,
+// animaciones, carrusel de portada, reacciones, notas al pie y visor de fotos.
 (function () {
   var d = document.documentElement;
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -303,6 +304,166 @@
     b.hidden = false;
     b.addEventListener("click", function () {
       navigator.share({ title: b.dataset.titulo, url: b.dataset.url }).catch(function () {});
+    });
+  });
+
+  var anima = d.classList.contains("anima");
+
+  // ---------- Aparecer al hacer scroll ----------
+  var revelar = document.querySelectorAll(".revelar");
+  if (anima && "IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (es) {
+      var n = 0;
+      es.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        e.target.style.setProperty("--retardo", Math.min(n++ * 0.07, 0.35) + "s");
+        e.target.classList.add("visto");
+        io.unobserve(e.target);
+      });
+    }, { rootMargin: "0px 0px -8% 0px" });
+    revelar.forEach(function (el) { io.observe(el); });
+  } else revelar.forEach(function (el) { el.classList.add("visto"); });
+
+  // ---------- Carrusel "Del archivo" ----------
+  var rota = document.querySelector(".rota");
+  if (rota) {
+    var items = rota.querySelectorAll(".rota-item");
+    var barraR = rota.querySelector(".rota-barra span");
+    var dur = 8000, i = 0, pasado = 0, pausa = false;
+    function mostrar(k, animar) {
+      items[i].hidden = true; items[i].classList.remove("activo", "entra");
+      i = (k + items.length) % items.length;
+      items[i].hidden = false; items[i].classList.add("activo");
+      if (animar) { void items[i].offsetWidth; items[i].classList.add("entra"); }
+      pasado = 0;
+    }
+    // Empieza en uno distinto cada día
+    if (items.length) mostrar(Math.floor(Date.now() / 864e5) % items.length, false);
+    rota.querySelectorAll("[data-rota]").forEach(function (b) {
+      b.addEventListener("click", function () { mostrar(i + +b.dataset.rota, true); });
+    });
+    ["mouseenter", "focusin"].forEach(function (ev) { rota.addEventListener(ev, function () { pausa = true; }); });
+    ["mouseleave", "focusout"].forEach(function (ev) { rota.addEventListener(ev, function () { pausa = false; }); });
+    if (anima && items.length > 1) {
+      var antes = performance.now();
+      (function paso(t) {
+        var dt = t - antes; antes = t;
+        if (!pausa && !document.hidden) {
+          pasado += Math.min(dt, 100);
+          if (pasado >= dur) mostrar(i + 1, true);
+          if (barraR) barraR.style.transform = "scaleX(" + pasado / dur + ")";
+        }
+        requestAnimationFrame(paso);
+      })(antes);
+    }
+  }
+
+  // ---------- Reacciones (contador gratuito abacus.jasoncameron.dev) ----------
+  var reac = document.querySelector(".reacciones");
+  if (reac) {
+    var API = "https://abacus.jasoncameron.dev";
+    var esp = reac.dataset.espacio, clave = reac.dataset.clave.slice(0, 54);
+    reac.querySelectorAll(".reac").forEach(function (b) {
+      var tipo = b.dataset.tipo, k = clave + "-" + tipo, local = "faen-reac-" + k;
+      var n = b.querySelector(".reac-n");
+      var ya = false;
+      try { ya = !!localStorage.getItem(local); } catch (e) {}
+      if (ya) b.setAttribute("aria-pressed", "true");
+      fetch(API + "/get/" + esp + "/" + k).then(function (r) { return r.ok ? r.json() : { value: 0 }; })
+        .then(function (j) { if (j.value) n.textContent = j.value; }).catch(function () {});
+      b.addEventListener("click", function () {
+        if (b.getAttribute("aria-pressed") === "true") return;
+        b.setAttribute("aria-pressed", "true");
+        try { localStorage.setItem(local, "1"); } catch (e) {}
+        n.textContent = (+n.textContent || 0) + 1;
+        b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop");
+        if (anima) chispas(b);
+        fetch(API + "/hit/" + esp + "/" + k).then(function (r) { return r.json(); })
+          .then(function (j) { if (j.value) n.textContent = j.value; }).catch(function () {});
+      });
+    });
+  }
+  function chispas(b) {
+    var emoji = b.querySelector(".reac-emoji").textContent;
+    for (var c = 0; c < 6; c++) {
+      var s = document.createElement("span");
+      s.className = "chispa"; s.textContent = emoji; s.setAttribute("aria-hidden", "true");
+      var ang = -Math.PI / 2 + (c - 2.5) * 0.45;
+      s.style.setProperty("--dx", Math.cos(ang) * (34 + Math.random() * 18) + "px");
+      s.style.setProperty("--dy", Math.sin(ang) * (34 + Math.random() * 18) + "px");
+      b.appendChild(s);
+      setTimeout(function (x) { x.remove(); }, 950, s);
+    }
+  }
+
+  // ---------- Notas al pie emergentes ----------
+  var globo = null, refActiva = null;
+  function cerrarGlobo() {
+    if (!globo) return;
+    globo.classList.remove("visible");
+    if (refActiva) refActiva.setAttribute("aria-expanded", "false");
+    var g = globo; globo = null; refActiva = null;
+    setTimeout(function () { g.remove(); }, 250);
+  }
+  document.querySelectorAll(".footnote-ref a").forEach(function (a) {
+    var id = decodeURIComponent(a.getAttribute("href").slice(1));
+    var li = document.getElementById(id);
+    if (!li) return;
+    a.setAttribute("aria-expanded", "false");
+    a.setAttribute("aria-label", "Nota " + a.textContent);
+    a.addEventListener("click", function (e) {
+      e.preventDefault();
+      if (refActiva === a) { cerrarGlobo(); return; }
+      cerrarGlobo();
+      var g = document.createElement("div");
+      g.className = "globo"; g.setAttribute("role", "note");
+      var copia = li.cloneNode(true);
+      copia.querySelectorAll(".nota-volver").forEach(function (x) { x.remove(); });
+      g.innerHTML = '<span class="globo-num">Nota ' + a.textContent + "</span>" + copia.innerHTML;
+      document.body.appendChild(g);
+      var r = a.getBoundingClientRect(), w = g.offsetWidth, h = g.offsetHeight;
+      var x = Math.max(12, Math.min(innerWidth - w - 12, r.left + r.width / 2 - w / 2));
+      var arriba = r.top > h + 70;
+      g.style.left = x + scrollX + "px";
+      g.style.top = (arriba ? r.top - h - 12 : r.bottom + 12) + scrollY + "px";
+      g.style.setProperty("--flecha", Math.max(10, Math.min(w - 20, r.left + r.width / 2 - x - 5)) + "px");
+      if (!arriba) g.classList.add("abajo");
+      requestAnimationFrame(function () { g.classList.add("visible"); });
+      globo = g; refActiva = a; a.setAttribute("aria-expanded", "true");
+    });
+  });
+  document.addEventListener("click", function (e) {
+    if (globo && !globo.contains(e.target) && !(refActiva && refActiva.contains(e.target))) cerrarGlobo();
+  });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") cerrarGlobo(); });
+  addEventListener("resize", cerrarGlobo);
+
+  // ---------- Visor de fotos (galería y Sobre FAEN) ----------
+  var fotos = document.querySelectorAll(".foto-abrir");
+  if (fotos.length && window.HTMLDialogElement) {
+    var visor = document.createElement("dialog");
+    visor.className = "modal visor";
+    visor.innerHTML = '<button type="button" class="modal-cerrar" aria-label="Cerrar">×</button><img alt=""><p></p>';
+    document.body.appendChild(visor);
+    visor.querySelector(".modal-cerrar").addEventListener("click", function () { visor.close(); });
+    visor.addEventListener("click", function (e) { if (e.target === visor) visor.close(); });
+    fotos.forEach(function (b) {
+      b.addEventListener("click", function () {
+        var img = visor.querySelector("img");
+        img.src = b.dataset.src; img.alt = b.dataset.epigrafe || "";
+        visor.querySelector("p").textContent = b.dataset.epigrafe || "";
+        visor.showModal();
+      });
+    });
+  }
+  // Filtro de la galería por lugar
+  document.querySelectorAll(".galeria-filtro .chip").forEach(function (c, _, todos) {
+    c.addEventListener("click", function () {
+      todos.forEach(function (x) { x.setAttribute("aria-pressed", x === c ? "true" : "false"); });
+      var l = c.dataset.lugar;
+      document.querySelectorAll(".galeria-grid figure").forEach(function (f) {
+        f.hidden = !!l && f.dataset.lugar !== l;
+      });
     });
   });
 })();

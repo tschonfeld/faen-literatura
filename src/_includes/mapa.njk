@@ -1,0 +1,21 @@
+{#- Mapa de viajes: lugares de los textos (front matter "lugares") con coordenadas de src/_data/lugares.json -#}
+{%- set puntos = collections.posts | puntosMapa(lugares) -%}
+{% if puntos.length %}
+<link rel="stylesheet" href="/js/leaflet.css">
+<script src="/js/leaflet.js" defer></script>
+<script src="/js/mapa.js" defer></script>
+<section class="mapa-viajes revelar" aria-labelledby="mapa-tit">
+  <div class="mapa-cab">
+    <h2 class="bloque-tit" id="mapa-tit">Mapa de viajes</h2>
+    <div class="chips mapa-regiones" role="group" aria-label="Zona del mapa">
+      <button type="button" class="chip" data-region="Europa" aria-pressed="true">Europa</button>
+      <button type="button" class="chip" data-region="Argentina" aria-pressed="false">Argentina</button>
+      <button type="button" class="chip" data-region="" aria-pressed="false">Todo</button>
+    </div>
+  </div>
+  <div class="mapa" id="mapa" role="region" aria-label="Mapa con los lugares de las crónicas"></div>
+  <p class="mapa-nota">{{ puntos.length }} lugares. Tocá un punto para ver los textos escritos ahí. La línea punteada sigue el recorrido del <a href="/serie/{{ 'Erasmus: diario de viaje' | slugify }}/">diario de Erasmus</a>. <a href="/galeria/">Ver la galería de fotos →</a></p>
+  <script type="application/json" id="mapa-datos">{{ puntos | dump | safe }}</script>
+  <noscript><ul>{% for p in puntos %}<li>{{ p.n }}: {% for t in p.t %}<a href="{{ t.u }}">{{ t.t }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</li>{% endfor %}</ul></noscript>
+</section>
+{% endif %}

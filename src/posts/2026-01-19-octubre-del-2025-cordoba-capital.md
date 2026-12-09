@@ -6,6 +6,8 @@ secciones:
 etiquetas:
   - "Argentina"
   - "Viajes"
+lugares:
+  - "Córdoba"
 ---
 
 Una pequeña nota en diferido para Córdoba Capital. El viaje tuvo su excusa: un congreso académico. No perdí la chance de recorrer la capital, de meterme en sus calles, en sus plazas, en sus negocios, en el movimiento semanal de una ciudad que siempre estuvo ahí, mucho más cerca de lo que hubiera pensado; una ciudad a la que se puede regresar.

@@ -8,6 +8,8 @@ etiquetas:
   - "Viajes"
 serie: "Erasmus: diario de viaje"
 orden: 6
+lugares:
+  - "Florencia"
 ---
 
 Llegamos a Firenze –decido escribir el nombre italiano de Florencia, pues me parece mucho más bello– de noche, agotados. Nuestro bus se retrasó. Tuvimos que tomar un tranvía hasta el centro de la ciudad, en un horario complicado. Perdimos la cena. Caminamos como locos, después de un día en el que ya habíamos caminado como locos.

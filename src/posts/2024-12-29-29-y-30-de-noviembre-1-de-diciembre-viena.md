@@ -8,6 +8,8 @@ etiquetas:
   - "Viajes"
 serie: "Erasmus: diario de viaje"
 orden: 8
+lugares:
+  - "Viena"
 ---
 
 Existen algunos sitios que para ser descritos requieren palabras complejas: largas sucesiones de adjetivos, de nombres, incluso algunos verbos deben incluirse en la ecuación. Esos lugares, en apariencia, son simples y no presentan una forma concreta, sino que deben ser contenidos a través de la flexibilidad de la palabra. Ese no es el caso de Viena. Es una ciudad pulcra, majestuosa, artística, otrora capital mundial de la cultura. Es una ciudad imponente. Sin embargo, ante todo, es una ciudad bella, y esa es la forma más clara que existe de describir Viena. La belleza irradia desde sus puntos más altos, y extiende una estela luminosa –incluso, o más aún, por la noche– sobre cada resquicio urbano.

@@ -10,6 +10,8 @@ etiquetas:
   - "Viajes"
 serie: "Erasmus: diario de viaje"
 orden: 14
+lugares:
+  - "Zagreb"
 ---
 
 Di por casualidad con un pequeño extracto de Anthony Bourdain. No conocía a esta persona, aunque pronto descubrí que se ha pronunciado varias veces con respecto al viaje. La frase es la siguiente:

@@ -1,0 +1,29 @@
+---
+layout: base.njk
+title: Galería de viajes
+permalink: /galeria/
+---
+{%- set lugaresFotos = [] -%}
+{%- for f in galeria %}{% if f.lugar and not (f.lugar in lugaresFotos) %}{% set lugaresFotos = (lugaresFotos.push(f.lugar), lugaresFotos) %}{% endif %}{% endfor -%}
+<section class="bloque galeria">
+  <h1 class="pag-tit">Galería de viajes</h1>
+  <p class="intro">Fotos de los lugares de las <a href="/seccion/cronica/">crónicas</a>.</p>
+  {% if galeria.length %}
+    {% if lugaresFotos.length > 1 %}
+    <div class="chips galeria-filtro" role="group" aria-label="Filtrar por lugar">
+      <button type="button" class="chip" data-lugar="" aria-pressed="true">Todas</button>
+      {% for l in lugaresFotos %}<button type="button" class="chip" data-lugar="{{ l }}" aria-pressed="false">{{ l }}</button>{% endfor %}
+    </div>
+    {% endif %}
+    <div class="galeria-grid">
+    {% for f in galeria %}{% if f.imagen %}
+      <figure class="revelar" data-lugar="{{ f.lugar }}">
+        <button type="button" class="foto-abrir" data-src="{{ f.imagen }}" data-epigrafe="{{ f.epigrafe }}{% if f.lugar %} · {{ f.lugar }}{% endif %}"><img src="{{ f.imagen }}" alt="{{ f.epigrafe or f.lugar }}" loading="lazy"></button>
+        <figcaption>{% if f.lugar %}<strong>{{ f.lugar }}</strong>{% endif %}{% if f.epigrafe %} {{ f.epigrafe }}{% endif %}{% if f.texto %} · <a href="{{ f.texto }}">Leer la crónica</a>{% endif %}</figcaption>
+      </figure>
+    {% endif %}{% endfor %}
+    </div>
+  {% else %}
+    <p class="vacio">Muy pronto: fotos de Zagreb, Viena, Praga, Berlín, El Chaltén y más.</p>
+  {% endif %}
+</section>

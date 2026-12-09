@@ -8,12 +8,38 @@ layout: base.njk
   <div class="dest-in">
     <p class="rotulo">{{ "Destacado" if primero.data.destacado else "Lo último" }}</p>
     {% if primero.data.secciones %}<p class="etiquetas">{% for s in primero.data.secciones %}<a href="/seccion/{{ s | slugify }}/">{{ s }}</a>{% endfor %}</p>{% endif %}
-    <h1><a href="{{ primero.url }}">{{ primero.data.title }}</a></h1>
+    <h1><a href="{{ primero.url }}" style="view-transition-name:t-{{ primero.fileSlug | slugify }}">{{ primero.data.title }}</a></h1>
     <p class="fecha">{{ primero.date | fecha }} · {{ primero.templateContent | minutos }} min de lectura</p>
     <p class="dest-ext">{{ primero | extracto(55) }}</p>
     <a class="boton" href="{{ primero.url }}">Seguir leyendo</a>
   </div>
   {% if img %}<a class="dest-img" href="{{ primero.url }}" tabindex="-1" aria-hidden="true"><img src="{{ img }}" alt=""></a>{% endif %}
+</section>
+{% endif %}
+{%- set rotan = collections.posts | delArchivo(primero) -%}
+{% if rotan.length %}
+<section class="rota revelar" aria-roledescription="carrusel" aria-label="Del archivo">
+  <div class="rota-cab">
+    <p class="rotulo">Del archivo</p>
+    <div class="rota-ctrl">
+      <button type="button" class="rota-btn" data-rota="-1" aria-label="Texto anterior">‹</button>
+      <button type="button" class="rota-btn" data-rota="1" aria-label="Texto siguiente">›</button>
+    </div>
+  </div>
+  <div class="rota-pista" aria-live="polite">
+  {% for p in rotan %}
+    <article class="rota-item{% if loop.first %} activo{% endif %}" {% if not loop.first %}hidden{% endif %} aria-roledescription="texto" aria-label="{{ loop.index }} de {{ rotan.length }}">
+      {% if p.data.secciones %}<p class="etiquetas">{% for s in p.data.secciones | head(2) %}<span>{{ s }}</span>{% endfor %}</p>{% endif %}
+      <h2><a href="{{ p.url }}">{{ p.data.title }}</a></h2>
+      <p class="fecha">{{ p.date | fecha }}</p>
+      <p class="rota-ext">{{ p | extracto(30) }}</p>
+    </article>
+  {% endfor %}
+  </div>
+  <div class="rota-pie">
+    <span class="rota-barra" aria-hidden="true"><span></span></span>
+    <p class="rota-enlaces"><a class="enlace-azar" href="/azar/">Sorprendeme con un texto al azar</a> <a class="ver-todo" href="/archivo/">Ver el archivo completo →</a></p>
+  </div>
 </section>
 {% endif %}
 <section class="bloque bloque-ancho">

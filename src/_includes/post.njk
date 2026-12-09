@@ -1,5 +1,6 @@
 ---
 layout: base.njk
+scripts: ["/js/cita.js"]
 ---
 {%- set todos = collections.posts -%}
 {%- set nuevo = todos | getPreviousCollectionItem(page) -%}
@@ -7,11 +8,12 @@ layout: base.njk
 {%- set actual = todos | getCollectionItem(page) -%}
 {%- set laSerie = (collections.series | serieDe(serie)) if serie else null -%}
 {%- set urlAbs = page.url | absoluta(site.url) -%}
+{%- set est = (seriesEstilo | estiloSerie(serie)) if laSerie else null -%}
 <div class="progreso" aria-hidden="true"><span id="progreso"></span></div>
-<article class="nota">
+<article class="nota{% if est %} con-serie{% endif %}"{% if est %} style="--serie-fuente:{{ est.fuente }};--serie-color:{{ est.color }}"{% endif %} data-titulo="{{ title }}" data-url="{{ urlAbs }}">
   <header class="nota-cab">
     {% if secciones %}<p class="etiquetas">{% for s in secciones %}<a href="/seccion/{{ s | slugify }}/">{{ s }}</a>{% endfor %}</p>{% endif %}
-    <h1>{{ title }}</h1>
+    <h1 style="view-transition-name:t-{{ page.fileSlug | slugify }}">{{ title }}</h1>
     <p class="fecha"><time datetime="{{ page.date | fechaISO }}">{{ page.date | fecha }}</time> · {{ content | minutos }} min de lectura</p>
     {% if laSerie %}<p class="serie-cab">Serie <a href="/serie/{{ laSerie.slug }}/">{{ laSerie.nombre }}</a>{% if orden %} · parte {{ orden }} de {{ laSerie.posts.length }}{% endif %}</p>{% endif %}
     <div class="acciones" role="group" aria-label="Acciones">
@@ -24,7 +26,20 @@ layout: base.njk
   <div class="texto">
     {{ content | safe }}
   </div>
+  {% if etiquetas %}<p class="nota-etiquetas"><span class="rotulo">Etiquetas</span>{% for e in etiquetas %}<a href="/archivo/?etiqueta={{ e | urlencode }}">{{ e }}</a>{% endfor %}</p>{% endif %}
+  <p class="tip-cita">Tip: seleccioná una frase del texto para compartirla como imagen.</p>
 </article>
+
+{% if reacciones.espacio %}
+<section class="reacciones" aria-labelledby="reac-tit" data-espacio="{{ reacciones.espacio }}" data-clave="{{ page.fileSlug | slugify }}">
+  <h2 class="rotulo" id="reac-tit">¿Qué te dejó este texto?</h2>
+  <div class="reac-in">
+    {% for r in reacciones.tipos %}
+    <button type="button" class="reac" data-tipo="{{ r.clave }}" aria-pressed="false"><span class="reac-emoji" aria-hidden="true">{{ r.emoji }}</span><span class="reac-txt">{{ r.texto }}</span><span class="reac-n"></span></button>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
 
 <aside class="compartir" id="compartir" aria-label="Compartir">
   <p class="rotulo">Compartir</p>
@@ -40,7 +55,7 @@ layout: base.njk
 </aside>
 
 {% if laSerie %}
-<nav class="serie" aria-label="Serie {{ laSerie.nombre }}">
+<nav class="serie" aria-label="Serie {{ laSerie.nombre }}" style="--serie-fuente:{{ est.fuente }};--serie-color:{{ est.color }}">
   <p class="rotulo">Serie</p>
   <h2><a href="/serie/{{ laSerie.slug }}/">{{ laSerie.nombre }}</a></h2>
   <ol>
@@ -59,6 +74,8 @@ layout: base.njk
   {% include "lista.njk" %}
 </section>
 {% endif %}
+
+<p class="azar-post"><a class="enlace-azar" href="/azar/">¿Y si leés algo al azar?</a></p>
 
 <nav class="vecinos" aria-label="Otros posts">
   {% if viejo %}<a class="ant" href="{{ viejo.url }}"><span>Anterior</span>{{ viejo.data.title }}</a>{% else %}<span></span>{% endif %}

@@ -8,6 +8,8 @@ etiquetas:
   - "Viajes"
 serie: "Erasmus: diario de viaje"
 orden: 12
+lugares:
+  - "Praga"
 ---
 
 Praga será siempre mucho más que una *simple* ciudad espectacular. Es el primer paso de mi recorrido en solitario. Es la ciudad a la que, por primera vez en generaciones, alguien de mi familia regresó a Europa. Es en dónde comencé a descifrar ciertos puntos de mi interioridad, de lo que soy, de cómo quiero vivir mi vida. Es en dónde me encontré con el obstáculo más grande que puede tener cualquier conciencia.

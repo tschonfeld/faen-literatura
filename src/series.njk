@@ -5,9 +5,11 @@ permalink: /series/
 ---
 <section class="bloque">
   <h1 class="pag-tit">Series</h1>
-  <ul class="literaturas">
+  <ul class="tapas">
   {% for s in collections.series %}
-    <li><a href="/serie/{{ s.slug }}/"><span>{{ s.nombre }}</span><small>{{ s.posts.length }} textos</small></a></li>
+    {% set laSerie = s %}{% set est = seriesEstilo | estiloSerie(s.nombre) %}{% set grande = false %}
+    <li class="revelar"><a href="/serie/{{ s.slug }}/" aria-label="{{ s.nombre }}">{% include "tapa.njk" %}</a>
+      {% if est.descripcion %}<p class="tapa-desc">{{ est.descripcion }}</p>{% endif %}</li>
   {% endfor %}
   </ul>
 </section>

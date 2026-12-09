@@ -1,4 +1,5 @@
 // FAEN — configuración del sitio (Eleventy)
+import notasAlPie from "markdown-it-footnote";
 const PREVIEW = process.env.PREVIEW === "1";
 
 const fecha = new Intl.DateTimeFormat("es-AR", {
@@ -12,6 +13,30 @@ export default function (cfg) {
   cfg.addPassthroughCopy({ "src/buscar.js": "buscar.js" });
   cfg.addPassthroughCopy({ "src/favicon.svg": "favicon.svg" });
   cfg.addPassthroughCopy({ "src/faen.js": "faen.js" });
+  cfg.addPassthroughCopy({ "src/js": "js" });
+  // Mapa (Leaflet), servido desde el propio sitio
+  cfg.addPassthroughCopy({ "node_modules/leaflet/dist/leaflet.js": "js/leaflet.js" });
+  cfg.addPassthroughCopy({ "node_modules/leaflet/dist/leaflet.css": "js/leaflet.css" });
+
+  // Notas al pie: en el texto [^1] y al final, en un párrafo aparte, [^1]: la nota.
+  // El editor de Pages CMS a veces guarda \[^1\]: lo arreglamos antes de convertir.
+  cfg.addPreprocessor("notas-al-pie", "md", (data, content) =>
+    content.replace(/\\?\[\\?\^([\w-]+)\\?\]/g, "[^$1]")
+  );
+  cfg.amendLibrary("md", (md) => {
+    md.use(notasAlPie);
+    md.renderer.rules.footnote_caption = (tokens, idx) => {
+      const n = Number(tokens[idx].meta.id + 1);
+      return tokens[idx].meta.subId > 0 ? `${n}:${tokens[idx].meta.subId}` : String(n);
+    };
+    md.renderer.rules.footnote_block_open = () =>
+      '<section class="notas-pie" aria-label="Notas">\n<p class="rotulo">Notas</p>\n<ol class="notas-lista">\n';
+    md.renderer.rules.footnote_anchor = (tokens, idx, opts, env, slf) => {
+      let id = slf.rules.footnote_anchor_name(tokens, idx, opts, env, slf);
+      if (tokens[idx].meta.subId > 0) id += `:${tokens[idx].meta.subId}`;
+      return ` <a href="#fnref${id}" class="nota-volver" aria-label="Volver al texto">↩</a>`;
+    };
+  });
 
   // Todos los posts, del más nuevo al más viejo
   // (los marcados como «Borrador» en Pages CMS no se publican)
@@ -81,6 +106,7 @@ export default function (cfg) {
 
   cfg.addFilter("fecha", (d) => fecha.format(new Date(d)));
   cfg.addFilter("fechaAnio", () => new Date().getFullYear());
+  cfg.addFilter("fechaAnio2", (d) => new Date(d).getUTCFullYear());
   cfg.addFilter("fechaISO", (d) => new Date(d).toISOString().slice(0, 10));
   cfg.addFilter("enSeccion", (posts, nombre) =>
     posts.filter((p) => (p.data.secciones || []).includes(nombre))
@@ -132,6 +158,75 @@ export default function (cfg) {
       .replace(/(href|src)="\/(?!\/)/g, `$1="${base.replace(/\/$/, "")}/`)
   );
   cfg.addFilter("head", (arr, n) => arr.slice(0, n));
+
+  // Archivo: [{ anio, n, meses: [{ mes, nombre, posts }] }], del más nuevo al más viejo
+  const nombreMes = new Intl.DateTimeFormat("es-AR", { month: "long", timeZone: "UTC" });
+  cfg.addFilter("porAnio", (posts) => {
+    const anios = [];
+    for (const p of posts) {
+      const d = new Date(p.date), a = d.getUTCFullYear(), m = d.getUTCMonth();
+      let A = anios.at(-1);
+      if (!A || A.anio !== a) anios.push((A = { anio: a, n: 0, meses: [] }));
+      let M = A.meses.at(-1);
+      if (!M || M.mes !== m) A.meses.push((M = { mes: m, nombre: nombreMes.format(d), posts: [] }));
+      M.posts.push(p); A.n++;
+    }
+    return anios;
+  });
+
+  // Nube de etiquetas: [{ nombre, n }], sin las que repiten el nombre de una sección
+  cfg.addFilter("nubeEtiquetas", (posts, secciones = []) => {
+    const fuera = new Set(secciones.map((s) => s.toLowerCase()));
+    const cuenta = new Map();
+    for (const p of posts)
+      for (const e of p.data.etiquetas || [])
+        if (!fuera.has(e.toLowerCase())) cuenta.set(e, (cuenta.get(e) || 0) + 1);
+    return [...cuenta]
+      .map(([nombre, n]) => ({ nombre, n }))
+      .sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
+  });
+  // Tamaño de 1 a 5 según la cantidad de textos
+  cfg.addFilter("pesoEtiqueta", (n, max) =>
+    1 + Math.round((Math.log(n) / Math.log(Math.max(2, max))) * 4)
+  );
+  cfg.addFilter("maximo", (arr, campo) => Math.max(1, ...arr.map((x) => x[campo])));
+
+  // Carrusel «Del archivo»: todos los textos menos el que ya está arriba en la portada
+  cfg.addFilter("delArchivo", (posts, arriba) => posts.filter((p) => p !== arriba));
+
+  // Estilo de una serie (tipografía, color, portada), desde src/_data/seriesEstilo.json
+  const TIPOS = {
+    "Clásica": '"DM Serif Display", Georgia, serif',
+    "Gótica": '"IM Fell English", Georgia, serif',
+    "Diario": '"Special Elite", "Courier New", monospace',
+    "Elegante": '"Cormorant Garamond", Georgia, serif',
+    "Moderna": '"Fraunces", Georgia, serif',
+  };
+  cfg.addFilter("estiloSerie", (estilos, nombre) => {
+    const e = (estilos || []).find((x) => x.nombre === nombre) || {};
+    return {
+      fuente: TIPOS[e.tipografia] || TIPOS["Clásica"],
+      color: e.color || "#960018",
+      imagen: e.imagen || "",
+      descripcion: e.descripcion || "",
+    };
+  });
+
+  // Mapa: un punto por lugar, con los textos que lo nombran (front matter "lugares")
+  cfg.addFilter("puntosMapa", (posts, lugares = []) => {
+    const coords = new Map(lugares.map((l) => [l.nombre.toLowerCase(), l]));
+    const puntos = new Map(), faltan = new Set();
+    for (const p of [...posts].sort((a, b) => a.date - b.date))
+      for (const nombre of p.data.lugares || []) {
+        const l = coords.get(String(nombre).toLowerCase());
+        if (!l) { faltan.add(nombre); continue; }
+        if (!puntos.has(l.nombre))
+          puntos.set(l.nombre, { n: l.nombre, la: +l.lat, lo: +l.lng, r: l.region || "", t: [] });
+        puntos.get(l.nombre).t.push({ t: p.data.title, u: p.url, f: fecha.format(new Date(p.date)), d: +new Date(p.date), o: p.data.orden ?? 1e9, s: p.data.serie || "" });
+      }
+    if (faltan.size) console.warn("[mapa] Lugares sin coordenadas en lugares.json:", [...faltan].join(", "));
+    return [...puntos.values()];
+  });
 
   cfg.addFilter("fechaCompleta", (d) => new Date(d).toISOString());
 

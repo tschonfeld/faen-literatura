@@ -66,6 +66,11 @@ content:
         label: Número dentro de la serie (opcional)
         description: "1, 2, 3… Si lo dejás vacío, la serie se ordena por fecha."
         type: number
+      - name: lugares
+        label: Lugares para el mapa (opcional)
+        description: "Solo para crónicas. Escribí el lugar tal como figura en «Lugares del mapa» (por ejemplo Viena o El Chaltén). Si es un lugar nuevo, agregalo primero ahí."
+        type: string
+        list: true
       - name: imagen
         label: Imagen de portada (opcional)
         description: "Aparece arriba del texto y en la tarjeta de la portada. Si la dejás vacía, se usa la primera imagen del texto."
@@ -76,26 +81,121 @@ content:
         type: text
       - name: body
         label: Texto
+        description: "Notas al pie: escribí [^1] donde va la llamada y, al final del texto, en un párrafo aparte, [^1]: y el texto de la nota."
         type: rich-text
 
-  - name: este-blog
-    label: Página «Este blog»
+  - name: sobre
+    label: Página «Sobre FAEN»
     type: file
-    path: src/este-blog.md
+    path: src/sobre.md
     fields:
       - name: layout
         type: string
         hidden: true
-        default: pagina.njk
+        default: sobre.njk
       - name: title
         label: Título
         type: string
       - name: permalink
         type: string
         hidden: true
+      - name: bajada
+        label: Bajada (una o dos líneas debajo del título, opcional)
+        type: text
+      - name: foto
+        label: Foto principal (opcional)
+        type: image
+      - name: epigrafe
+        label: Epígrafe de la foto (opcional)
+        type: string
+      - name: fotos
+        label: Más fotos (opcional)
+        type: object
+        list: true
+        fields:
+          - name: imagen
+            label: Foto
+            type: image
+          - name: epigrafe
+            label: Epígrafe
+            type: string
       - name: body
         label: Texto
         type: rich-text
+
+  - name: galeria
+    label: Galería de viajes
+    type: file
+    path: src/_data/galeria.json
+    list: true
+    fields:
+      - name: imagen
+        label: Foto
+        type: image
+        required: true
+      - name: lugar
+        label: Lugar
+        description: "Por ejemplo Viena. Sirve para filtrar la galería."
+        type: string
+      - name: epigrafe
+        label: Epígrafe (opcional)
+        type: string
+      - name: texto
+        label: Crónica relacionada (opcional)
+        description: "La dirección del texto, por ejemplo /15-de-octubre-viena/"
+        type: string
+
+  - name: lugares
+    label: Lugares del mapa
+    type: file
+    path: src/_data/lugares.json
+    list: true
+    fields:
+      - name: nombre
+        label: Nombre
+        type: string
+        required: true
+      - name: lat
+        label: Latitud
+        description: "En Google Maps: clic derecho sobre el lugar y copiá el primer número."
+        type: number
+        required: true
+      - name: lng
+        label: Longitud
+        description: "El segundo número de Google Maps."
+        type: number
+        required: true
+      - name: region
+        label: Zona
+        type: select
+        options:
+          values: [Europa, Argentina, Otra]
+
+  - name: series
+    label: Estilo de las series
+    type: file
+    path: src/_data/seriesEstilo.json
+    list: true
+    fields:
+      - name: nombre
+        label: Nombre exacto de la serie
+        type: string
+        required: true
+      - name: tipografia
+        label: Tipografía
+        type: select
+        options:
+          values: [Clásica, Gótica, Diario, Elegante, Moderna]
+      - name: color
+        label: Color de la portada
+        description: "Un color en formato #rrggbb, por ejemplo #23395b"
+        type: string
+      - name: imagen
+        label: Imagen de portada (opcional)
+        type: image
+      - name: descripcion
+        label: Descripción corta (opcional)
+        type: text
 
   - name: pasajes
     label: Página «Pasajes»

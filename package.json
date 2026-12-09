@@ -8,6 +8,8 @@
     "start": "eleventy --serve"
   },
   "dependencies": {
-    "@11ty/eleventy": "^3.1.8"
+    "@11ty/eleventy": "^3.1.8",
+    "leaflet": "^1.9.4",
+    "markdown-it-footnote": "^4.0.0"
   }
 }

@@ -1,0 +1,18 @@
+[
+  { "nombre": "Frankfurt", "lat": 50.0379, "lng": 8.5622, "region": "Europa" },
+  { "nombre": "Zagreb", "lat": 45.815, "lng": 15.9819, "region": "Europa" },
+  { "nombre": "Krk", "lat": 45.027, "lng": 14.575, "region": "Europa" },
+  { "nombre": "Viena", "lat": 48.2082, "lng": 16.3738, "region": "Europa" },
+  { "nombre": "Bolonia", "lat": 44.4949, "lng": 11.3426, "region": "Europa" },
+  { "nombre": "Florencia", "lat": 43.7696, "lng": 11.2558, "region": "Europa" },
+  { "nombre": "Budapest", "lat": 47.4979, "lng": 19.0402, "region": "Europa" },
+  { "nombre": "Memmingen", "lat": 47.9875, "lng": 10.1815, "region": "Europa" },
+  { "nombre": "Múnich", "lat": 48.1351, "lng": 11.582, "region": "Europa" },
+  { "nombre": "Innsbruck", "lat": 47.2692, "lng": 11.4041, "region": "Europa" },
+  { "nombre": "Hallstatt", "lat": 47.5622, "lng": 13.6493, "region": "Europa" },
+  { "nombre": "Salzburgo", "lat": 47.8095, "lng": 13.055, "region": "Europa" },
+  { "nombre": "Praga", "lat": 50.0755, "lng": 14.4378, "region": "Europa" },
+  { "nombre": "Berlín", "lat": 52.52, "lng": 13.405, "region": "Europa" },
+  { "nombre": "Córdoba", "lat": -31.4201, "lng": -64.1888, "region": "Argentina" },
+  { "nombre": "El Chaltén", "lat": -49.3315, "lng": -72.8863, "region": "Argentina" }
+]
