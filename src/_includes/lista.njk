@@ -1,13 +1,19 @@
-{#- Lista de posts. Recibe: lista (y opcional: columnas) -#}
-<ol class="lista{% if columnas %} lista-cols{% endif %}">
+{#- Tarjetas de posts. Recibe: lista (y opcional: paginar = cuántas mostrar antes de «Cargar más») -#}
+<ol class="tarjetas"{% if paginar %} data-paginar="{{ paginar }}"{% endif %}>
 {% for p in lista %}
-  <li class="revelar">
-    <a class="item" href="{{ p.url }}">
-      <span class="item-fecha">{{ p.date | fecha }}</span>
-      <span class="item-tit" style="view-transition-name:t-{{ p.fileSlug | slugify }}">{{ p.data.title }}</span>
-      <span class="item-ext">{{ p | extracto(28) }}</span>
+  {%- set img = p.data.imagen or (p.templateContent | primeraImagen) %}
+  <li class="tarjeta revelar{% if img %} con-imagen{% endif %}" data-secciones="{% for s in p.data.secciones %}{{ s | slugify }} {% endfor %}">
+    <a class="tarjeta-link" href="{{ p.url }}">
+      {% if img %}<span class="tarjeta-img"><img src="{{ img }}" alt="" loading="lazy" decoding="async"></span>{% endif %}
+      {% if p.data.secciones %}<span class="tarjeta-sec">{{ p.data.secciones | join(" · ") }}</span>{% endif %}
+      <span class="tarjeta-tit" style="view-transition-name:t-{{ p.fileSlug | slugify }}">{{ p.data.title }}</span>
+      {%- set ext = p | extracto(28) %}
+      {% if ext %}<span class="tarjeta-ext">{{ ext }}</span>{% endif %}
+      <span class="tarjeta-meta"><time datetime="{{ p.date | fechaISO }}">{{ p.date | fecha }}</time> · {{ p.templateContent | minutos }} min</span>
     </a>
-    {% if p.data.secciones %}<p class="etiquetas">{% for s in p.data.secciones %}<a href="/seccion/{{ s | slugify }}/">{{ s }}</a>{% endfor %}</p>{% endif %}
   </li>
 {% endfor %}
 </ol>
+{% if paginar and lista.length > paginar %}
+<div class="mas"><button type="button" class="boton boton-claro" data-mas hidden>Cargar más textos</button></div>
+{% endif %}

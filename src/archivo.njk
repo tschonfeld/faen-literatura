@@ -12,7 +12,7 @@ scripts: ["/js/archivo.js"]
   <h1 class="pag-tit">Archivo</h1>
   <p class="intro">{{ collections.posts.length }} textos desde {{ anios[anios.length - 1].anio }}. Elegí una sección, una o varias etiquetas, o recorré la línea de tiempo.</p>
 
-  <div class="filtros" id="filtros">
+  <div class="arch-filtros" id="arch-filtros">
     <div class="filtro-grupo">
       <p class="rotulo">Secciones</p>
       <div class="chips" role="group" aria-label="Filtrar por sección">
@@ -25,7 +25,7 @@ scripts: ["/js/archivo.js"]
         {% for e in nube %}<button type="button" class="nube-et p{{ e.n | pesoEtiqueta(maxN) }}" data-etiqueta="{{ e.nombre }}" aria-pressed="false" title="{{ e.n }} {{ 'texto' if e.n == 1 else 'textos' }}">{{ e.nombre }}</button>{% endfor %}
       </div>
     </div>
-    <p class="filtro-estado" id="filtro-estado" aria-live="polite" hidden><span></span> <button type="button" class="limpiar" id="limpiar">Quitar filtros</button></p>
+    <p class="arch-estado" id="arch-estado" aria-live="polite" hidden><span></span> <button type="button" class="limpiar" id="limpiar">Quitar filtros</button></p>
   </div>
 
   <nav class="anios" aria-label="Años">

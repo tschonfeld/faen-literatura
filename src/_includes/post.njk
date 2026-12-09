@@ -16,9 +16,10 @@ scripts: ["/js/cita.js"]
     <h1 style="view-transition-name:t-{{ page.fileSlug | slugify }}">{{ title }}</h1>
     <p class="fecha"><time datetime="{{ page.date | fechaISO }}">{{ page.date | fecha }}</time> · {{ content | minutos }} min de lectura</p>
     {% if laSerie %}<p class="serie-cab">Serie <a href="/serie/{{ laSerie.slug }}/">{{ laSerie.nombre }}</a>{% if orden %} · parte {{ orden }} de {{ laSerie.posts.length }}{% endif %}</p>{% endif %}
-    <div class="lectura" role="group" aria-label="Opciones de lectura">
-      <button type="button" data-letra="-1" aria-label="Letra más chica">A−</button>
-      <button type="button" data-letra="1" aria-label="Letra más grande">A+</button>
+    <div class="acciones" role="group" aria-label="Acciones">
+      <button type="button" class="guardar" data-url="{{ page.url }}" data-titulo="{{ title }}" data-fecha="{{ page.date | fecha }}" data-secciones="{{ secciones | join(' · ') if secciones else '' }}" aria-pressed="false" hidden><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>Guardar</span></button>
+      <button type="button" class="abrir-opciones" aria-label="Opciones de lectura"><span class="aa" aria-hidden="true">Aa</span><span>Lectura</span></button>
+      <a class="ir-compartir" href="#compartir">Compartir</a>
     </div>
   </header>
   {% if imagen %}<figure class="portada"><img src="{{ imagen }}" alt=""></figure>{% endif %}
@@ -26,21 +27,21 @@ scripts: ["/js/cita.js"]
     {{ content | safe }}
   </div>
   {% if etiquetas %}<p class="nota-etiquetas"><span class="rotulo">Etiquetas</span>{% for e in etiquetas %}<a href="/archivo/?etiqueta={{ e | urlencode }}">{{ e }}</a>{% endfor %}</p>{% endif %}
-  <p class="tip-cita" id="tip-cita">Tip: seleccioná una frase del texto para compartirla como imagen.</p>
+  <p class="tip-cita">Tip: seleccioná una frase del texto para compartirla como imagen.</p>
 </article>
 
-{% if site.reacciones.espacio %}
-<section class="reacciones" aria-labelledby="reac-tit" data-espacio="{{ site.reacciones.espacio }}" data-clave="{{ page.fileSlug | slugify }}">
+{% if reacciones.espacio %}
+<section class="reacciones" aria-labelledby="reac-tit" data-espacio="{{ reacciones.espacio }}" data-clave="{{ page.fileSlug | slugify }}">
   <h2 class="rotulo" id="reac-tit">¿Qué te dejó este texto?</h2>
   <div class="reac-in">
-    {% for r in site.reacciones.tipos %}
-    <button type="button" class="reac" data-tipo="{{ r.clave }}" aria-pressed="false"><span class="reac-emoji" aria-hidden="true">{{ r.emoji }}</span><span class="reac-txt">{{ r.texto }}</span><span class="reac-n" aria-label="personas"></span></button>
+    {% for r in reacciones.tipos %}
+    <button type="button" class="reac" data-tipo="{{ r.clave }}" aria-pressed="false"><span class="reac-emoji" aria-hidden="true">{{ r.emoji }}</span><span class="reac-txt">{{ r.texto }}</span><span class="reac-n"></span></button>
     {% endfor %}
   </div>
 </section>
 {% endif %}
 
-<aside class="compartir" aria-label="Compartir">
+<aside class="compartir" id="compartir" aria-label="Compartir">
   <p class="rotulo">Compartir</p>
   <div class="compartir-in">
     <a href="https://wa.me/?text={{ (title + ' ' + urlAbs) | urlencode }}" target="_blank" rel="noopener">WhatsApp</a>
@@ -69,16 +70,8 @@ scripts: ["/js/cita.js"]
 {% if rel.length %}
 <section class="relacionados">
   <h2 class="bloque-tit">Seguí leyendo</h2>
-  <ol class="lista">
-  {% for p in rel %}
-    <li>
-      <a class="item" href="{{ p.url }}">
-        <span class="item-fecha">{{ p.date | fecha }}</span>
-        <span class="item-tit">{{ p.data.title }}</span>
-      </a>
-    </li>
-  {% endfor %}
-  </ol>
+  {% set lista = rel %}{% set paginar = 0 %}
+  {% include "lista.njk" %}
 </section>
 {% endif %}
 
@@ -88,3 +81,10 @@ scripts: ["/js/cita.js"]
   {% if viejo %}<a class="ant" href="{{ viejo.url }}"><span>Anterior</span>{{ viejo.data.title }}</a>{% else %}<span></span>{% endif %}
   {% if nuevo %}<a class="sig" href="{{ nuevo.url }}"><span>Siguiente</span>{{ nuevo.data.title }}</a>{% endif %}
 </nav>
+
+<div class="flotante" aria-label="Herramientas de lectura" role="group">
+  <button type="button" class="f-indice" aria-expanded="false" aria-controls="indice" hidden><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 6h16M4 12h11M4 18h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Índice</span></button>
+  <button type="button" class="f-arriba" aria-label="Volver arriba" hidden><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+</div>
+<nav class="indice" id="indice" aria-label="Índice del texto" hidden><p class="op-tit">Índice</p><ol></ol></nav>
+<div class="retomar" role="status" hidden><span>¿Seguís donde lo dejaste?</span><button type="button" class="boton" data-retomar>Retomar</button><button type="button" class="retomar-no" aria-label="No, gracias">✕</button></div>

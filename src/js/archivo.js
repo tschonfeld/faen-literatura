@@ -4,7 +4,7 @@
   var secs = document.querySelectorAll("[data-seccion]");
   var ets = document.querySelectorAll("[data-etiqueta]");
   var hitos = document.querySelectorAll(".hito");
-  var estado = document.getElementById("filtro-estado");
+  var estado = document.getElementById("arch-estado");
   var vacio = document.getElementById("sin-resultados");
   var sel = { seccion: null, etiquetas: [] };
 

@@ -29,14 +29,16 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#960018">
 <script>
-  // Tema y tamaño de letra guardados (antes de pintar, para que no parpadee)
+  // Preferencias guardadas (antes de pintar, para que no parpadee)
   (function () {
-    var d = document.documentElement, t = null, l = 0;
-    try { t = localStorage.getItem("faen-tema"); l = +localStorage.getItem("faen-letra") || 0; } catch (e) {}
+    var d = document.documentElement, g = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } };
+    var t = g("faen-tema"), l = +g("faen-letra") || 0, i = g("faen-interlineado"), f = g("faen-fuente");
     if (t) d.setAttribute("data-tema", t);
     if (l) d.style.setProperty("--letra-extra", l * 2 + "px");
-    d.classList.add("js");
-    if (!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) d.classList.add("anima");
+    if (i) d.setAttribute("data-interlineado", i);
+    if (f) d.setAttribute("data-fuente", f);
+    d.className += " js";
+    if (!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) d.className += " anima";
   })();
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -47,33 +49,104 @@
 <link rel="stylesheet" href="/estilo.css">
 </head>
 <body>
-<header class="cabecera" id="cabecera">
+{%- set esInicio = page.url == "/" %}
+<a class="saltar" href="#contenido">Ir al contenido</a>
+<header class="cabecera{% if not esInicio %} cabecera-chica{% endif %}">
   <a class="marca" href="/">
     <span class="nombre">{{ site.titulo }}</span>
     <span class="sub">{{ site.subtitulo }}</span>
   </a>
 </header>
-<nav class="menu" aria-label="Secciones">
+{%- set iconoBuscar %}<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>{% endset %}
+<nav class="menu" aria-label="Principal">
   <div class="menu-in">
-    <a class="menu-marca" href="/" aria-label="FAEN, inicio" tabindex="-1">{{ site.titulo }}</a>
-    <button type="button" class="menu-abrir" id="menu-abrir" aria-expanded="false" aria-controls="menu-secciones"><span class="hamb" aria-hidden="true"><i></i><i></i><i></i></span><span>Secciones</span></button>
-    <div class="menu-secciones" id="menu-secciones">
-      <a href="/">Inicio</a>
-      {% for s in site.menu %}<a href="/seccion/{{ s | slugify }}/">{{ s }}</a>{% endfor %}
-      <a href="/apuntes/">Apuntes Lit.</a>
-      <a href="/pasajes/">Pasajes</a>
-      <a href="/series/">Series</a>
-      <a href="/sobre/">Sobre FAEN</a>
+    <button type="button" class="menu-abrir" aria-expanded="false" aria-controls="cajon" aria-label="Abrir menú"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    <a class="menu-marca" href="/" aria-label="{{ site.titulo }}, inicio">{{ site.titulo }}</a>
+    <div class="menu-links">
+      <a href="/"{% if esInicio %} aria-current="page"{% endif %}>Inicio</a>
+      {% for s in site.menu %}{% set u = "/seccion/" + (s | slugify) + "/" %}<a href="{{ u }}"{% if page.url == u %} aria-current="page"{% endif %}>{{ s }}</a>{% endfor %}
+      <a href="/apuntes/"{% if page.url == "/apuntes/" %} aria-current="page"{% endif %}>Apuntes Lit.</a>
+      <a href="/pasajes/"{% if page.url == "/pasajes/" %} aria-current="page"{% endif %}>Pasajes</a>
+      <a href="/series/"{% if page.url == "/series/" %} aria-current="page"{% endif %}>Series</a>
+      <a href="/archivo/"{% if page.url == "/archivo/" %} aria-current="page"{% endif %}>Archivo</a>
+      <a href="/sobre/"{% if page.url == "/sobre/" %} aria-current="page"{% endif %}>Sobre FAEN</a>
     </div>
-    <div class="menu-herr">
-      <a href="/archivo/" class="menu-ico" title="Archivo"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Archivo</span></a>
-      <a href="/azar/" class="menu-ico" title="Un texto al azar" data-azar><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="8.5" cy="8.5" r="1.5" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg><span>Al azar</span></a>
-      <a class="menu-ico" href="/buscar/" title="Buscar"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Buscar</span></a>
-      <button type="button" class="menu-tema" id="tema" aria-label="Cambiar a modo oscuro" title="Modo claro / oscuro"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+    <div class="menu-acciones">
+      <a class="menu-icono" href="/azar/" aria-label="Un texto al azar" title="Un texto al azar"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="8.5" cy="8.5" r="1.5" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg></a>
+      <a class="menu-icono" href="/buscar/" aria-label="Buscar" title="Buscar">{{ iconoBuscar | safe }}</a>
+      <a class="menu-icono menu-guardados" href="/guardados/" aria-label="Guardados" title="Guardados"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span class="contador" hidden></span></a>
+      <button type="button" class="menu-icono menu-opciones" aria-expanded="false" aria-controls="opciones" aria-label="Opciones de lectura" title="Opciones de lectura"><span aria-hidden="true" class="aa">Aa</span></button>
     </div>
   </div>
+  <div class="opciones" id="opciones" role="dialog" aria-label="Opciones de lectura" hidden>
+    <p class="op-tit">Opciones de lectura</p>
+    <fieldset>
+      <legend>Tema</legend>
+      <div class="op-grupo" data-pref="tema">
+        <button type="button" data-valor="">Auto</button>
+        <button type="button" data-valor="claro">Claro</button>
+        <button type="button" data-valor="sepia">Sepia</button>
+        <button type="button" data-valor="oscuro">Oscuro</button>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Tamaño de letra</legend>
+      <div class="op-grupo op-letra">
+        <button type="button" data-letra="-1" aria-label="Letra más chica">A−</button>
+        <output id="letra-valor" aria-live="polite">100%</output>
+        <button type="button" data-letra="1" aria-label="Letra más grande">A+</button>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Interlineado</legend>
+      <div class="op-grupo" data-pref="interlineado">
+        <button type="button" data-valor="compacto">Compacto</button>
+        <button type="button" data-valor="">Normal</button>
+        <button type="button" data-valor="amplio">Amplio</button>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Tipografía</legend>
+      <div class="op-grupo" data-pref="fuente">
+        <button type="button" data-valor="" class="f-serif">Con serifa</button>
+        <button type="button" data-valor="sans" class="f-sans">Sin serifa</button>
+      </div>
+    </fieldset>
+    <button type="button" class="op-reset">Restablecer</button>
+  </div>
 </nav>
-<main{% if ancho %} class="ancho"{% endif %}>
+<div class="cajon" id="cajon" hidden>
+  <div class="cajon-fondo" data-cerrar></div>
+  <div class="cajon-panel" role="dialog" aria-modal="true" aria-label="Menú">
+    <div class="cajon-cab">
+      <a class="cajon-marca" href="/">{{ site.titulo }}</a>
+      <button type="button" class="cajon-cerrar" data-cerrar aria-label="Cerrar menú"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    </div>
+    <form class="cajon-buscar" role="search" action="/buscar/" method="get">
+      <label class="visual-oculto" for="cajon-q">Buscar en {{ site.titulo }}</label>
+      <input id="cajon-q" name="q" type="search" placeholder="Buscar un autor, un libro…" autocomplete="off">
+      <button type="submit" aria-label="Buscar">{{ iconoBuscar | safe }}</button>
+    </form>
+    <p class="cajon-rot">Secciones</p>
+    <ul class="cajon-lista">
+      <li><a href="/">Inicio</a></li>
+      {% for s in site.menu %}<li><a href="/seccion/{{ s | slugify }}/">{{ s }}</a></li>{% endfor %}
+    </ul>
+    <p class="cajon-rot">Más</p>
+    <ul class="cajon-lista cajon-lista-chica">
+      <li><a href="/apuntes/">Apuntes Lit.</a></li>
+      <li><a href="/pasajes/">Pasajes</a></li>
+      <li><a href="/series/">Series</a></li>
+      <li><a href="/archivo/">Archivo</a></li>
+      <li><a href="/azar/">Un texto al azar</a></li>
+      <li><a href="/galeria/">Galería de viajes</a></li>
+      <li><a href="/guardados/">Guardados</a></li>
+      <li><a href="/sobre/">Sobre FAEN</a></li>
+    </ul>
+    {% if site.instagram %}<p class="cajon-pie"><a href="https://www.instagram.com/{{ site.instagram }}/" target="_blank" rel="noopener">Instagram @{{ site.instagram }}</a></p>{% endif %}
+  </div>
+</div>
+<main id="contenido">
 {{ content | safe }}
 </main>
 {% if site.newsletter.usuario %}
@@ -93,7 +166,7 @@
 <footer class="pie">
   <a class="marca-pie" href="/">{{ site.titulo }}</a>
   <p>{{ site.subtitulo }} · {{ "now" | fechaAnio }}</p>
-  <p class="pie-links">{% if site.instagram %}<a href="https://www.instagram.com/{{ site.instagram }}/" target="_blank" rel="noopener">Instagram @{{ site.instagram }}</a> · {% endif %}<a href="/archivo/">Archivo</a> · <a href="/galeria/">Galería</a> · <a href="/feed.xml">RSS</a> · <a href="/buscar/">Buscar</a></p>
+  <p class="pie-links">{% if site.instagram %}<a href="https://www.instagram.com/{{ site.instagram }}/" target="_blank" rel="noopener">Instagram @{{ site.instagram }}</a> · {% endif %}<a href="/archivo/">Archivo</a> · <a href="/galeria/">Galería</a> · <a href="/feed.xml">RSS</a> · <a href="/buscar/">Buscar</a> · <a href="/guardados/">Guardados</a></p>
 </footer>
 <script src="/faen.js" defer></script>
 {%- if scripts %}{% for js in scripts %}

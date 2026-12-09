@@ -1,0 +1,20 @@
+{
+  "espacio": "faen-lit",
+  "tipos": [
+    {
+      "clave": "gusto",
+      "emoji": "❤️",
+      "texto": "Me gustó"
+    },
+    {
+      "clave": "sorpresa",
+      "emoji": "😮",
+      "texto": "Me sorprendió"
+    },
+    {
+      "clave": "emocion",
+      "emoji": "😢",
+      "texto": "Me emocionó"
+    }
+  ]
+}

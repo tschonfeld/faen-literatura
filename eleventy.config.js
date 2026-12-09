@@ -39,8 +39,17 @@ export default function (cfg) {
   });
 
   // Todos los posts, del más nuevo al más viejo
-  cfg.addCollection("posts", (api) =>
-    api.getFilteredByGlob("src/posts/*.md").sort((a, b) => b.date - a.date)
+  // (los marcados como «Borrador» en Pages CMS no se publican)
+  const publicados = (api) =>
+    api.getFilteredByGlob("src/posts/*.md").filter((p) => !p.data.borrador);
+  cfg.addCollection("posts", (api) => publicados(api).sort((a, b) => b.date - a.date));
+
+  // Post de portada: el último marcado «Destacar en portada» o, si no hay, el más nuevo
+  cfg.addFilter("destacado", (posts) => posts.find((p) => p.data.destacado) || posts[0]);
+  cfg.addFilter("sin", (posts, quitar) => posts.filter((p) => p !== quitar));
+  // Secciones que tienen al menos un post, en el orden del menú
+  cfg.addFilter("seccionesConPosts", (todas, posts) =>
+    todas.filter((s) => posts.some((p) => (p.data.secciones || []).includes(s)))
   );
 
   // Series: { nombre, slug, posts (ordenados por "orden" y fecha) }
@@ -48,7 +57,7 @@ export default function (cfg) {
     (a.data.orden ?? 1e9) - (b.data.orden ?? 1e9) || a.date - b.date;
   cfg.addCollection("series", (api) => {
     const mapa = new Map();
-    for (const p of api.getFilteredByGlob("src/posts/*.md")) {
+    for (const p of publicados(api)) {
       const n = p.data.serie;
       if (!n) continue;
       if (!mapa.has(n)) mapa.set(n, []);
@@ -182,11 +191,8 @@ export default function (cfg) {
   );
   cfg.addFilter("maximo", (arr, campo) => Math.max(1, ...arr.map((x) => x[campo])));
 
-  // Textos destacados de la portada: los marcados con "destacado" o, si no hay, todos menos el último
-  cfg.addFilter("destacados", (posts) => {
-    const marcados = posts.filter((p) => p.data.destacado);
-    return marcados.length >= 2 ? marcados : posts.slice(1);
-  });
+  // Carrusel «Del archivo»: todos los textos menos el que ya está arriba en la portada
+  cfg.addFilter("delArchivo", (posts, arriba) => posts.filter((p) => p !== arriba));
 
   // Estilo de una serie (tipografía, color, portada), desde src/_data/seriesEstilo.json
   const TIPOS = {
@@ -216,7 +222,7 @@ export default function (cfg) {
         if (!l) { faltan.add(nombre); continue; }
         if (!puntos.has(l.nombre))
           puntos.set(l.nombre, { n: l.nombre, la: +l.lat, lo: +l.lng, r: l.region || "", t: [] });
-        puntos.get(l.nombre).t.push({ t: p.data.title, u: p.url, f: fecha.format(new Date(p.date)), s: p.data.serie || "" });
+        puntos.get(l.nombre).t.push({ t: p.data.title, u: p.url, f: fecha.format(new Date(p.date)), d: +new Date(p.date), o: p.data.orden ?? 1e9, s: p.data.serie || "" });
       }
     if (faltan.size) console.warn("[mapa] Lugares sin coordenadas en lugares.json:", [...faltan].join(", "));
     return [...puntos.values()];

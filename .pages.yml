@@ -20,12 +20,23 @@ content:
         label: Título
         type: string
         required: true
+      - name: borrador
+        label: Borrador
+        description: "Tildalo para guardar el texto sin publicarlo. Destildalo cuando esté listo."
+        type: boolean
+        default: false
+      - name: destacado
+        label: Destacar en portada
+        description: "Lo muestra arriba de todo en la portada en lugar del último post. Si hay varios destacados, va el más nuevo."
+        type: boolean
+        default: false
       - name: date
         label: Fecha
         type: date
         required: true
       - name: secciones
         label: Secciones
+        description: "Para sumar una sección nueva hay que agregarla acá y en «Configuración del sitio» (pedíselo a Claude)."
         type: select
         options:
           multiple: true
@@ -60,15 +71,13 @@ content:
         description: "Solo para crónicas. Escribí el lugar tal como figura en «Lugares del mapa» (por ejemplo Viena o El Chaltén). Si es un lugar nuevo, agregalo primero ahí."
         type: string
         list: true
-      - name: destacado
-        label: Mostrar en «Del archivo» de la portada
-        description: "Si marcás al menos dos textos, la portada va rotando solo entre los marcados. Si no marcás ninguno, rota entre todos."
-        type: boolean
       - name: imagen
         label: Imagen de portada (opcional)
+        description: "Aparece arriba del texto y en la tarjeta de la portada. Si la dejás vacía, se usa la primera imagen del texto."
         type: image
       - name: resumen
         label: Resumen para la portada (opcional)
+        description: "Una o dos oraciones. Si lo dejás vacío, la portada muestra el comienzo del texto."
         type: text
       - name: body
         label: Texto
@@ -206,3 +215,51 @@ content:
       - name: body
         label: Texto
         type: rich-text
+
+  - name: configuracion
+    label: Configuración del sitio
+    type: file
+    path: src/_data/site.json
+    format: json
+    fields:
+      - name: titulo
+        label: Nombre del sitio
+        type: string
+      - name: subtitulo
+        label: Subtítulo
+        type: string
+      - name: descripcion
+        label: Descripción (para Google y redes)
+        type: text
+      - name: url
+        label: Dirección del sitio
+        type: string
+        hidden: true
+      - name: imagenRedes
+        label: Imagen para redes
+        type: string
+        hidden: true
+      - name: menu
+        label: Secciones del menú
+        description: "En el orden en que aparecen. Cada nombre tiene que coincidir con una opción de «Secciones» de los posts."
+        type: string
+        list: true
+      - name: literaturas
+        label: Literaturas de «Apuntes Lit.»
+        type: string
+        list: true
+      - name: instagram
+        label: Usuario de Instagram (sin @)
+        type: string
+      - name: newsletter
+        label: Newsletter
+        type: object
+        fields:
+          - name: servicio
+            label: Servicio
+            type: string
+            hidden: true
+          - name: usuario
+            label: Usuario de Buttondown
+            description: "Si lo completás, aparece el formulario de suscripción al pie de cada página."
+            type: string

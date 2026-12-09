@@ -28,6 +28,8 @@
   puntos.forEach(function (p) {
     p.t.forEach(function (t) { if (/erasmus/i.test(t.s)) ruta.push({ f: t, ll: [p.la, p.lo] }); });
   });
+  // en el orden de la serie (o por fecha)
+  ruta.sort(function (a, b) { return a.f.o - b.f.o || a.f.d - b.f.d; });
   if (ruta.length > 1)
     L.polyline(ruta.map(function (r) { return r.ll; }), { className: "ruta", color: "#960018", weight: 2, opacity: .75, dashArray: "4 7" }).addTo(mapa);
 

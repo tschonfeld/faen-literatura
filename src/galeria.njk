@@ -2,7 +2,6 @@
 layout: base.njk
 title: Galería de viajes
 permalink: /galeria/
-ancho: true
 ---
 {%- set lugaresFotos = [] -%}
 {%- for f in galeria %}{% if f.lugar and not (f.lugar in lugaresFotos) %}{% set lugaresFotos = (lugaresFotos.push(f.lugar), lugaresFotos) %}{% endif %}{% endfor -%}
