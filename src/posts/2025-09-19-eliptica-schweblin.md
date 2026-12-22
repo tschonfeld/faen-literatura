@@ -9,6 +9,9 @@ etiquetas:
   - "Horror"
   - "Literatura Argentina"
   - "Schweblin"
+autores:
+  - "Samanta Schweblin"
+resumen: "Sobre El buen mal, de Samanta Schweblin: la elipsis, la asfixia y una línea de teléfono muda."
 ---
 
 Evoca a Silvina Ocampo, como no: “Lo raro siempre es más cierto” (frase tomada de sus cartas). En la potencia de lo breve, Samanta Schweblin ya se ha establecido –junto con otros autores, como Mariana Enríquez o Luciano Lamberti– como una de las exponentes literarias en la Argentina contemporánea. Es importante la conjugación, la tesis: no decimos que *se está estableciendo*, ni que sea una autora *emergente*; por el contrario, su rol ya es firme:

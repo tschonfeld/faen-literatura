@@ -1,5 +1,5 @@
 ---
-title: "ACT V - El vampiro"
+title: "ACT V: «El vampiro», de John William Polidori"
 date: 2026-03-06T02:50:27
 secciones:
   - "Ficción"
@@ -12,6 +12,9 @@ etiquetas:
   - "Terror"
 serie: "ACT: antología de cuentos de terror"
 orden: 5
+autores:
+  - "John William Polidori"
+resumen: "Un relato primigenio de vampiros que siempre vale la pena revisitar, con el esquema base de todos los que vinieron después."
 ---
 
 "El vampiro" de John William Polidori
@@ -28,6 +31,6 @@ En este relato encontramos la figura de un evasivo vampiro y la puesta en jaque 
 
 "Las mujeres que experimentaban esta penosa sensación de temor no podían darse cuenta exacta de dónde provenía. Algunas, sin embargo, la atribuían a sus ojos, de un gris opaco que, cuando se fijaban en los rasgos de una persona, parecían no penetrar hasta el último repliegue del corazón, sino, al contrario, abatirse sobre su mejilla como un rayo de plomo que gravitase pesadamente sobre la piel sin poder atravesarla” (189).
 
-“Todos los favorecidos por esta generosidad aca-baban por convencerse de que iba acompañada de una maldición inevitable” (193).
+“Todos los favorecidos por esta generosidad acababan por convencerse de que iba acompañada de una maldición inevitable” (193).
 
 "Pero ya era demasiado tarde. El crepúsculo es, como si dijéramos, algo desconocido en las comarcas meridionales, y comienza la noche en el mismo momento en que se pone el sol” (201).

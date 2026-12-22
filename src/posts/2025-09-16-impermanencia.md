@@ -8,6 +8,9 @@ etiquetas:
   - "Filosofía"
   - "Literatura Alemana"
   - "Tiempo"
+autores:
+  - "Christa Wolf"
+resumen: "El problema del cambio, a partir del título de una novela de Christa Wolf: En ningún lugar. En parte alguna."
 ---
 
 Transitoriedad. Impermanencia. Un problema filosófico que atraviesa a la literatura, a la cultura, a la propia existencia humana. El problema del cambio: aquello que no permanece está condenado (angustioso, dulce) al cambio.

@@ -10,6 +10,9 @@ etiquetas:
   - "Literatura Extranjera"
   - "Literatura Japonesa"
   - "Nacional"
+autores:
+  - "Doppo Kunikida"
+resumen: "Doppo Kunikida busca a sus precursores en Wordsworth: cómo se arman series literarias que exceden lo nacional."
 ---
 
 Leo la introducción de Miguel Sardegna –editor, junto con Mariana Alonso, de También el caracol– para *La niebla del río*, colección de narrativa de Doppo Kunikida.

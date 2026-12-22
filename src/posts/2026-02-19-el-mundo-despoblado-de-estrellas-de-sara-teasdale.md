@@ -6,6 +6,10 @@ secciones:
 etiquetas:
   - "Literatura Norteamericana"
   - "Poesía"
+autores:
+  - "Sara Teasdale"
+  - "Ray Bradbury"
+resumen: "Llegar a Sara Teasdale por Ray Bradbury: lluvias suaves, estrellas y una escritura catártica."
 ---
 
 Llego a Sara Teasdale como llegamos a la poesía nueva, a la poesía redescubierta que ya estaba ahí, latente. Llego a Sara Teasdale por referencias lejanas, por atar cabos, por la relación entre textos. Llego a Sara Teasdale por Ray Bradbury, autor de cabecera; por su cuento, “Vendrán lluvias suaves”, en las antípodas de *Crónicas marcianas*.

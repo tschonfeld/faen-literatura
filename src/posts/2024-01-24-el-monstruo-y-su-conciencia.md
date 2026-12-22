@@ -8,6 +8,9 @@ etiquetas:
   - "Cine"
   - "Frankenstein"
   - "Monstruo"
+autores:
+  - "Mary Shelley"
+resumen: "De la criatura de Frankenstein a Poor Things: qué pasa cuando el monstruo gana conciencia de sí y qué tiene para decirnos sobre nosotros."
 ---
 
 Pienso en un tipo de monstruo particular, aquel ideado por Mary Shelley en términos de criatura, de creación. El monstruo distintivo y rediscursivo de *Frankenstein* (1818) que, a pesar de las pruebas del tiempo, continúa sin perder su vigencia. Pienso en un monstruo creado no únicamente por el arbitrio del ser humano –puede argumentarse que todo monstruo es, en cierta medida, una creación humana– sino en un intento de imagen y semejanza. Pienso en un monstruo condenado: una abominación que no puede, por su propia esencia, pertenecer a ningún ámbito de la vida social, ni tampoco a aquellos espacios reservados para la pura naturaleza.

@@ -16,7 +16,7 @@ eleventyExcludeFromCollections: true
   <noscript><p class="vacio">El buscador necesita JavaScript.</p></noscript>
   <div class="busca-sug" id="sugerencias">
     <p class="rotulo">Secciones</p>
-    <p class="etiquetas">{% for s in todasSecciones %}<a href="/seccion/{{ s | slugify }}/">{{ s }}</a>{% endfor %}</p>
+    <p class="etiquetas">{% for s in todasSecciones | seccionesConPosts(collections.posts) %}<a href="/seccion/{{ s | slugify }}/">{{ s }}</a>{% endfor %}</p>
   </div>
 </section>
 <script src="/buscar.js" defer></script>

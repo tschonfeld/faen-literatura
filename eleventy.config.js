@@ -12,6 +12,7 @@ export default function (cfg) {
   cfg.addPassthroughCopy({ "src/CNAME": "CNAME" });
   cfg.addPassthroughCopy({ "src/buscar.js": "buscar.js" });
   cfg.addPassthroughCopy({ "src/favicon.svg": "favicon.svg" });
+  cfg.addPassthroughCopy({ "src/apple-touch-icon.png": "apple-touch-icon.png" });
   cfg.addPassthroughCopy({ "src/faen.js": "faen.js" });
   cfg.addPassthroughCopy({ "src/js": "js" });
   // Mapa (Leaflet), servido desde el propio sitio
@@ -51,6 +52,27 @@ export default function (cfg) {
   cfg.addFilter("seccionesConPosts", (todas, posts) =>
     todas.filter((s) => posts.some((p) => (p.data.secciones || []).includes(s)))
   );
+
+  // Autores de los que se habla: { nombre, slug, letra, posts }, por apellido
+  const apellido = (n) => n.split(" ").at(-1);
+  cfg.addCollection("autores", (api) => {
+    const mapa = new Map();
+    for (const p of publicados(api))
+      for (const n of p.data.autores || []) mapa.set(n, [...(mapa.get(n) || []), p]);
+    return [...mapa]
+      .map(([nombre, posts]) => ({ nombre, slug: cfg.getFilter("slugify")(nombre), posts: posts.sort((a, b) => b.date - a.date) }))
+      .sort((a, b) => apellido(a.nombre).localeCompare(apellido(b.nombre), "es"));
+  });
+  // Recorridos: textos elegidos a mano (rutas de src/_data/recorridos.json), en su orden
+  cfg.addFilter("porRuta", (rutas, posts) =>
+    (rutas || []).map((r) => posts.find((p) => p.inputPath.endsWith(r))).filter(Boolean)
+  );
+  // Primera cita en bloque de un texto, para la portada (si es corta)
+  cfg.addFilter("primeraCita", (html = "") => {
+    const m = String(html).match(/<blockquote>([\s\S]*?)<\/blockquote>/);
+    const t = m ? plano(m[1]).replace(/^["“«]+|["”»]+$/g, "") : "";
+    return t.length <= 260 ? t : "";
+  });
 
   // Series: { nombre, slug, posts (ordenados por "orden" y fecha) }
   const porOrden = (a, b) =>

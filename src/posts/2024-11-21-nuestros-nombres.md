@@ -7,6 +7,7 @@ etiquetas:
   - "Anime"
   - "Apuntes"
   - "Cine"
+resumen: "¿Puede un nombre trascender el espacio y el tiempo? Una lectura a partir de Your name (2016)."
 ---
 
 Hay nombres que resultan extraños para nosotros; o peor, carecen de significado. Siempre creí en el poder de los nombres, en la capacidad humana (semiótica) de percibir algo y asignar arbitrariamente una sucesión de sonidos para definirlo. Y también es interesante su potencia: podemos inventar tantos nombres como queramos.

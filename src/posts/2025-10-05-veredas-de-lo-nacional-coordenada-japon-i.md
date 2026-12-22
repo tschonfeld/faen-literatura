@@ -11,6 +11,10 @@ etiquetas:
   - "Literatura Japonesa"
   - "Nacional"
   - "Tanizaki"
+autores:
+  - "Junichiro Tanizaki"
+  - "Kakuzo Okakura"
+resumen: "Tanizaki y Okakura, una charla en la escuela secundaria y la pregunta inagotable por lo nacional."
 ---
 
 Aún sin tener en cuenta la experiencia propia de la Segunda Guerra mundial, nos es posible encontrar ciertas lecturas que habilitan al pensamiento de la cultura japonesa desde las raíces del siglo pasado. Con esto queremos decir: hay condiciones de producción que son relevantes para la consideración de escrituras sobre lo nacional. De esta idea deviene una tesis: todas las escrituras sobre lo nacional dependen de la mirada propia del contexto y las condiciones de producción determinadas por el autor y su círculo.

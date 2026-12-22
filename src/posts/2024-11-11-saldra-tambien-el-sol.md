@@ -7,6 +7,9 @@ etiquetas:
   - "Hemingway"
   - "Literatura Norteamericana"
   - "USA"
+autores:
+  - "Ernest Hemingway"
+resumen: "Los espacios y las sensaciones en The Sun Also Rises (1926), la primera novela de Hemingway."
 ---
 
 ¿Por dónde? The Sun Also Rises (1926) es la primera novela de Ernst Hemingway, y se instala en la tradición de los angloparlantes expatriados en Europa. Como toda la obra de Hemingway, habrá sido estudiada en detalle, de cerca y de lejos, exprimidas a más no poder. Tendrá las tradiciones en las que se instala, escuelas y marcos teóricos, decenas de libros de teoría y crítica literaria en las que se encuentra citado.

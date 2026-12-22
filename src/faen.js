@@ -49,6 +49,27 @@
     });
   }
 
+  /* ---------- Menú «Explorar» (computadora) ---------- */
+  var explorar = $("#explorar"), botonEx = $(".menu-explorar");
+  if (explorar && botonEx) {
+    var abrirExplorar = function (abre) { explorar.hidden = !abre; botonEx.setAttribute("aria-expanded", String(abre)); };
+    botonEx.addEventListener("click", function () { abrirExplorar(explorar.hidden); });
+    document.addEventListener("click", function (e) { if (!e.target.closest(".menu-mas")) abrirExplorar(false); });
+    botonEx.parentNode.addEventListener("focusout", function (e) {
+      if (e.relatedTarget && !this.contains(e.relatedTarget)) abrirExplorar(false);
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !explorar.hidden) { abrirExplorar(false); botonEx.focus(); }
+    });
+  }
+
+  /* ---------- Cita del día: cambia una vez por día ---------- */
+  var citas = $$(".cita-dia blockquote");
+  if (citas.length > 1) {
+    var hoy = new Date(), dia = Math.floor(Date.UTC(hoy.getFullYear(), hoy.getMonth(), hoy.getDate()) / 864e5);
+    citas.forEach(function (c, i) { c.hidden = i !== dia % citas.length; });
+  }
+
   /* ---------- Opciones de lectura ---------- */
   var panel = $("#opciones"), botonOp = $(".menu-opciones");
   var oscuroSistema = window.matchMedia && matchMedia("(prefers-color-scheme: dark)");

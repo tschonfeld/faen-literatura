@@ -35,8 +35,12 @@ Para borrarlo: menú «⋯» del post → *Delete*.
 - **Índice** flotante en los posts con 3 subtítulos o más, y botón para **volver arriba**.
 - **Tiempo de lectura** y **barra de progreso**.
 - **Seguí leyendo**: 3 posts relacionados según etiquetas y secciones.
-- **Series** (`/series/`): en Pages CMS, completá *Serie* con el nombre exacto y, si querés, *Número dentro de la serie*. El post muestra «parte 3 de 5» y el índice de la serie.
+- **Series** (`/series/`): en Pages CMS, elegí la *Serie* de la lista (las nuevas se crean en *Estilo de las series*) y, si querés, *Número dentro de la serie*. El post muestra «parte 3 de 5» y el índice de la serie.
 - **Instagram** en el pie: se cambia en `src/_data/site.json` (`instagram`).
 - **Newsletter**: el formulario aparece solo cuando `newsletter.usuario` en `src/_data/site.json` tiene el usuario de Buttondown.
 - **Mapa de viajes**: usa OpenStreetMap, sin cuenta. Si pedís una clave gratuita en carto.com/basemaps/apikey, pegala en Pages CMS → *Configuración del sitio* → *Clave de CARTO* y cambia solo.
 - **Galería**: los enlaces aparecen cuando hay al menos una foto cargada.
+- **Pasajes** (`/pasajes/`): citas en texto, con botón para compartirlas como imagen. Una distinta aparece cada día en la portada. Se cargan en Pages CMS → *Pasajes (citas)*.
+- **Autores** (`/autores/`): se arma con el campo *Autores de los que habla* de cada post.
+- **Recorridos** (`/recorridos/`): listas cortas de textos en orden, en Pages CMS → *Recorridos de lectura*.
+- **Firma**: *Configuración del sitio* → *Firma*. Si está vacía, no se muestra ningún nombre.

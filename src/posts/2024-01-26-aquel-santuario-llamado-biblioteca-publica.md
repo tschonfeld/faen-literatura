@@ -6,6 +6,7 @@ secciones:
 etiquetas:
   - "Actualidad"
   - "Bibliotecas"
+resumen: "La Biblioteca Popular y Pública de Haedo, la pelea por conservar su espacio y una defensa de las bibliotecas públicas."
 ---
 
 Bibliotecas públicas, santuarios de la vida civil. En una nota de hace 2 años para *The Guardian*, Moira Donegan propone que las bibliotecas públicas recuerden aquello que su país –Estados Unidos– podría llegar a ser algún día. Podemos extrapolar esta idea hasta Argentina. ¿Cuál es el estatuto de las bibliotecas públicas? ¿Un espacio cultural y formativo? ¿De intercambio? ¿En auge o decadencia? Hay un hecho en particular, cercano, que invita a inclinarse por esta primera opción, al menos en lo que a la mirada del público refiere. Adelanto que será por la negativa.
