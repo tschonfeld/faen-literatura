@@ -3,6 +3,8 @@
 import { crearTexto, crearConexion, cambiarItem, borrarItem, unir, nombre } from "./modelo.js";
 
 const CONTENIDO = ["titulo", "cuerpo", "nota", "respuestas"];
+// Cada texto lleva en `v` la última edición que incluye de cada dispositivo. Una versión que no incluye a la otra es un cambio cruzado.
+const incluye = (a, b) => Object.entries(b.v).every(([d, m]) => (a.v[d] || "") >= m);
 const mismoContenido = (a, b) => CONTENIDO.every(k => JSON.stringify(a[k]) === JSON.stringify(b[k]));
 
 const CLAVE = "faen.items", CLAVE_PEND = "faen.pendientes", CLAVE_BASE = "faen.base";
@@ -22,6 +24,10 @@ export function crearAlmacen({ local, fotos, espera = 1500 }) {
   const pendientes = new Set(ini.pendientes), oyentes = new Set();
   // Última versión de cada ítem que se sabe en el remoto: sirve para notar cambios cruzados.
   const base = new Map(Object.entries(ini.base || {})), enVuelo = new Map();
+  // El nombre de este dispositivo viaja con la base, que cada lugar ya sabe guardar.
+  const DISP = "@dispositivo";
+  if (!base.has(DISP)) base.set(DISP, crypto.randomUUID().slice(0, 8));
+  const firmar = item => ({ ...item, v: { ...items.get(item.id)?.v, [base.get(DISP)]: item.modificado } });
   let remoto = null, reloj = null, enCurso = null, otraVez = false, traido = false;
   // "local": solo en este dispositivo · "guardando" · "al-dia" · "sin-conexion" · "sin-espacio"
   let estado = "local";
@@ -37,7 +43,8 @@ export function crearAlmacen({ local, fotos, espera = 1500 }) {
     for (const x of items.values()) if (x.modificado > (base.get(x.id) || "")) pendientes.add(x.id);
   };
   const persistir = () => { try { releer(); local.escribir([...items.values()], [...pendientes], Object.fromEntries(base)); return true; } catch { return false; } };
-  const guardar = item => {
+  const guardar = nuevo => {
+    const item = firmar(nuevo);
     items.set(item.id, item); pendientes.add(item.id);
     const ok = persistir();
     if (remoto) { estado = "guardando"; clearTimeout(reloj); reloj = setTimeout(sincronizar, espera); }
@@ -51,18 +58,22 @@ export function crearAlmacen({ local, fotos, espera = 1500 }) {
     // Si se escribió lo mismo en dos dispositivos, gana lo último y lo otro queda como texto aparte.
     for (const y of ajenos) {
       const x = items.get(y?.id);
-      if (!x || x.tipo !== "texto" || !pendientes.has(x.id) || x.modificado === y.modificado) continue;
-      if (y.modificado <= (base.get(y.id) || "") || enVuelo.get(y.id) === y.modificado) continue;
+      if (!x || x.tipo !== "texto" || x.modificado === y.modificado) continue;
+      if (x.v && y.v) { if (incluye(x, y) || incluye(y, x)) continue; }
+      // Textos de antes de que existiera `v`.
+      else if (!pendientes.has(x.id) || y.modificado <= (base.get(y.id) || "") || enVuelo.get(y.id) === y.modificado) continue;
       const pierde = x.modificado > y.modificado ? y : x;
       if (pierde.borrado || mismoContenido(x, y)) continue;
       const { id, tipo, creado, modificado, doc, post, url, ...resto } = pierde;
-      copias.push(crearTexto({ ...resto, titulo: nombre(pierde) + " (otra versión)" }));
+      // Los dos dispositivos pueden notar el cruce: con el mismo id y la misma fecha, queda una sola copia.
+      copias.push({ ...crearTexto(resto), titulo: nombre(pierde) + " (otra versión)", id: `${id}-${Date.parse(modificado)}`, creado, modificado });
     }
     items = new Map(unir([...items.values()], ajenos).map(x => [x.id, x]));
     let cambio = copias.length > 0;
+    const nuevas = copias.filter(c => !items.has(c.id));
     for (const y of ajenos) if (y?.id && y.modificado > (base.get(y.id) || "")) base.set(y.id, y.modificado);
     for (const [id, x] of items) if (antes.get(id) !== x) { cambio = true; pendientes.delete(id); }
-    for (const c of copias) { items.set(c.id, c); pendientes.add(c.id); }
+    for (const c of nuevas) { items.set(c.id, c); pendientes.add(c.id); }
     if (cambio) { persistir(); avisar(); }
     if (copias.length && !enCurso) { clearTimeout(reloj); reloj = setTimeout(sincronizar, espera); }
   };
@@ -86,7 +97,7 @@ export function crearAlmacen({ local, fotos, espera = 1500 }) {
       // Se relee el texto: pudo cambiar mientras subía la foto.
       const actual = items.get(t.id);
       if (!actual || actual.borrado) continue;
-      const nuevo = cambiarItem(actual, { fotos: actual.fotos.map(g => g.id === f.id ? { ...g, remoto: id } : g) });
+      const nuevo = firmar(cambiarItem(actual, { fotos: actual.fotos.map(g => g.id === f.id ? { ...g, remoto: id } : g) }));
       items.set(t.id, nuevo); pendientes.add(t.id); persistir();
     }
     const lote = [...new Set([...pendientes, ...faltan])].map(id => items.get(id)).filter(Boolean);
