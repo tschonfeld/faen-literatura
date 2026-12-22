@@ -3,7 +3,7 @@
 // El cliente tiene que ser del mismo proyecto de Google Cloud que la extensión: la carpeta de datos es una por proyecto.
 import { remotoDrive } from "../base/remoto_drive.js";
 
-export const CLIENTE = "";
+export const CLIENTE = "425167387834-aalrapertsfj4fg1fle06svro0sf6o0e.apps.googleusercontent.com";
 const PERMISO = "https://www.googleapis.com/auth/drive.appdata", CLAVE = "faen.google";
 
 export function crearGoogle({ cliente = CLIENTE, ls = globalThis.localStorage, lugar = globalThis.location, historia = globalThis.history, pedir = (...a) => fetch(...a) } = {}) {
