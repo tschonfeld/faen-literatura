@@ -15,6 +15,8 @@ export default function (cfg) {
   cfg.addPassthroughCopy({ "src/apple-touch-icon.png": "apple-touch-icon.png" });
   cfg.addPassthroughCopy({ "src/faen.js": "faen.js" });
   cfg.addPassthroughCopy({ "src/js": "js" });
+  // Cuaderno: la app de escritura para el celular (faen.ar/cuaderno/). Solo código; los textos no pasan por acá.
+  cfg.addPassthroughCopy({ "cuaderno": "cuaderno" });
   // Mapa (Leaflet), servido desde el propio sitio
   cfg.addPassthroughCopy({ "node_modules/leaflet/dist/leaflet.js": "js/leaflet.js" });
   cfg.addPassthroughCopy({ "node_modules/leaflet/dist/leaflet.css": "js/leaflet.css" });

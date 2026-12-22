@@ -1,0 +1,23 @@
+:root{color-scheme:light dark;--bg:light-dark(#f5eee1,#191412);--ink:light-dark(#15110f,#ece3d3);--soft:light-dark(#5b524b,#b3a89c);--line:light-dark(#cfc3ae,#453a34);--card:light-dark(#fffaf1,#241d1a);--car:light-dark(#960018,#ef8e9c);--campo:light-dark(#fff,#120e0c);--borde:light-dark(#8d8075,#85776c);
+--t:"DM Serif Display",Georgia,serif;--s:"Literata",Georgia,serif;--u:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--u);display:grid;grid-template-rows:auto minmax(0,1fr);overflow:hidden}
+h1,h2,h3{font-family:var(--t);font-weight:400;line-height:1.12;margin:0;text-wrap:balance}p{margin:0}a{color:inherit}
+button,input,select,textarea{font:16px/1.4 var(--u);color:inherit}
+button,.boton{min-height:44px;padding:9px 16px;border-radius:6px;border:1px solid currentColor;background:none;cursor:pointer}
+button.p{background:#960018;border-color:#960018;color:#fff}button.p:hover{background:#6e0012}button:disabled{opacity:.5;cursor:default}
+input,select,textarea{width:100%;min-height:44px;padding:9px 11px;border:1px solid var(--borde);border-radius:6px;background:var(--campo)}
+textarea{resize:vertical}label{display:grid;gap:4px;font-size:15px}
+:focus-visible{outline:3px solid #d2566a;outline-offset:2px}
+.fila{display:flex;flex-wrap:wrap;gap:8px}.fila>*{flex:1 1 auto}
+.sitio{background:#960018;color:#f5eee1;display:flex;align-items:center;gap:6px 12px;padding:8px max(16px,calc((100vw - 1100px)/2));}
+.sitio nav{display:flex;gap:4px;margin-left:-10px}.sitio nav a{font:400 clamp(19px,5.4vw,22px)/1.2 var(--t);text-decoration:none;padding:9px 10px;border-bottom:3px solid transparent;opacity:.8}
+.sitio nav a[aria-current]{opacity:1;border-color:#f5eee1}
+#estado{border:0;margin-left:auto;padding:9px 0;font-size:14px;text-align:right;text-decoration:underline;text-underline-offset:3px}
+.sitio :focus-visible{outline-color:#fff}
+main{overflow:auto;outline:0;min-height:0}
+#aviso{position:fixed;z-index:5;left:50%;bottom:16px;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:8px;display:flex;gap:14px;align-items:center}
+#aviso button{flex:none}
+dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:22px;width:min(480px,calc(100vw - 32px))}dialog[open]{display:grid;gap:14px}dialog::backdrop{background:#15110fb0}

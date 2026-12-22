@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="es-AR"><head><meta charset="utf-8">
+<title>Cuaderno FAEN</title>
+<meta name="claude:search" content="Cuaderno de escritura para el celular y la compu. Se anotan ideas y fotos, y una serie de preguntas ayuda a convertir cada idea en un primer borrador; otras preguntas aparecen cuando el texto se traba. Un mapa cruza los textos. Estética de revista literaria en carmín y crema.">
+<meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#960018">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="iconos/192.png"><link rel="apple-touch-icon" href="iconos/192.png">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Literata:opsz,wght@7..72,400;7..72,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilo.css"><link rel="stylesheet" href="cuaderno/cuaderno.css"><link rel="stylesheet" href="constelacion/constelacion.css">
+</head><body>
+<header class="sitio"><nav aria-label="Secciones" id="secciones"></nav><button id="estado" aria-haspopup="dialog"></button></header>
+<main id="vista" tabindex="-1"></main>
+<div id="aviso" role="status" aria-live="polite" hidden></div>
+<dialog id="copia" aria-labelledby="copia-t"><h2 id="copia-t">Tus textos</h2><p id="copia-estado"></p>
+<button class="p" id="drive" hidden>Conectar con mi Drive</button><button id="instalar" hidden>Instalar en este celular</button>
+<p>Podés guardar una copia de todo, sin las fotos. Copiala y pegala en un archivo o en un mail para vos.</p>
+<button class="p" id="copia-copiar">Copiar todo</button>
+<label for="copia-pegar">Recuperar una copia<textarea id="copia-pegar" rows="3" placeholder="Pegá acá una copia guardada."></textarea></label>
+<div class="fila"><button id="copia-usar">Recuperar</button><button id="copia-cerrar">Cerrar</button></div><p id="copia-msj" role="status"></p></dialog>
+<script type="module" src="app.js"></script></body></html>

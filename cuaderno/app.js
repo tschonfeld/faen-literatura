@@ -1,0 +1,79 @@
+import { crearAlmacen, localNavegador } from "./base/almacen.js";
+import { fotosNavegador } from "./base/fotos.js";
+import { remotoClaude } from "./base/remoto_claude.js";
+import { crearADocs } from "./base/docs.js";
+import { crearGoogle } from "./sitio/google.js";
+import * as cuaderno from "./cuaderno/cuaderno.js";
+import * as constelacion from "./constelacion/constelacion.js";
+
+const $ = s => document.querySelector(s);
+const almacen = crearAlmacen({ local: localNavegador(), fotos: fotosNavegador }), aDocs = crearADocs();
+let ia = null, desmontar = () => {}, relojAviso, horaAviso = 0;
+
+const SECCIONES = [["cuaderno", "Cuaderno"], ["constelacion", "Constelación"]];
+
+function avisar(texto, accion) {
+  const a = $("#aviso"); clearTimeout(relojAviso); horaAviso = Date.now(); a.replaceChildren(Object.assign(document.createElement("span"), { textContent: texto })); a.hidden = false;
+  if (accion) { const b = Object.assign(document.createElement("button"), { textContent: accion.texto }); b.addEventListener("click", () => { a.hidden = true; accion.hacer(); }); a.append(b); }
+  relojAviso = setTimeout(() => { a.hidden = true; }, accion ? 9000 : 5000);
+}
+const abrir = id => { location.hash = "texto-" + id; };
+
+function mostrar() {
+  // Un aviso de la pantalla anterior taparía los botones; uno recién puesto, junto con el cambio, se queda.
+  if (Date.now() - horaAviso > 300) $("#aviso").hidden = true;
+  const h = location.hash.slice(1), m = h.match(/^(texto|desarrollar)-(.+)$/), sec = h === "constelacion" ? h : "cuaderno", v = $("#vista");
+  desmontar(); v.onclick = v.oninput = v.onchange = null; v.replaceChildren(); v.scrollTop = 0;
+  $("#secciones").innerHTML = SECCIONES.map(([k, n]) => `<a href="#${k}"${k === sec ? ' aria-current="page"' : ""}>${n}</a>`).join("");
+  desmontar = sec === "constelacion" ? constelacion.montar(v, almacen, { abrir }) : cuaderno.montar(v, almacen, { abrir, avisar, ia: p => ia ? ia(p) : Promise.reject(new Error("sin IA")), ruta: m ? [m[1], m[2]] : ["lista"], aDocs });
+}
+
+const ESTADO = { local: ["Solo acá", "Lo que escribís queda guardado en este dispositivo, sin copia en otro lado."], guardando: ["Guardando…", "Está guardado acá y se está copiando para tus otros dispositivos."], "al-dia": ["Guardado", "Todo está guardado y disponible en tus otros dispositivos."], "sin-conexion": ["Sin conexión", "Está guardado acá. Se copia a tus otros dispositivos cuando vuelva la conexión."], "sin-espacio": ["No se guardó", "Este navegador no deja guardar. Copiá todo antes de cerrar."] };
+// En el sitio instalado, la copia va al Drive de la persona. Dentro de Claude, `google` queda en null.
+let google = null, pedirInstalar = null;
+const pintarEstado = () => {
+  const e = almacen.estado(); let [c, l] = ESTADO[e];
+  const suelto = google?.disponible() && !google.vigente() && e !== "sin-espacio", antes = google?.conectado();
+  if (google && e === "al-dia") l = `Todo está guardado acá y en una copia privada en tu Drive${google.correo() ? ` (${google.correo()})` : ""}, que solo lee esta herramienta.`;
+  if (suelto) [c, l] = antes ? ["Falta copiar", "Está guardado en este dispositivo. Para copiarlo a tu Drive, volvé a conectarlo."] : ["Solo acá", "Lo que escribís queda guardado en este dispositivo. Si lo conectás con tu Drive, también aparece en la compu."];
+  $("#estado").textContent = c; $("#copia-estado").textContent = l;
+  $("#drive").hidden = !suelto; $("#drive").textContent = antes ? "Volver a conectar con mi Drive" : "Conectar con mi Drive";
+  $("#instalar").hidden = !pedirInstalar;
+};
+almacen.suscribir(pintarEstado); pintarEstado();
+$("#estado").onclick = () => { $("#copia-msj").textContent = ""; $("#copia").showModal(); };
+$("#copia-cerrar").onclick = () => $("#copia").close();
+$("#copia-copiar").onclick = async () => { try { await navigator.clipboard.writeText(almacen.exportar()); $("#copia-msj").textContent = "Copiado."; } catch { $("#copia-pegar").value = almacen.exportar(); $("#copia-pegar").select(); $("#copia-msj").textContent = "No se pudo copiar solo. El texto quedó en el cuadro: copialo desde ahí."; } };
+$("#copia-usar").onclick = () => { try { almacen.importar($("#copia-pegar").value); $("#copia-pegar").value = ""; $("#copia-msj").textContent = "Copia recuperada."; } catch { $("#copia-msj").textContent = "Eso no parece una copia de Cuaderno."; } };
+
+// Lo compartido desde otra app del celular llega en la dirección.
+const q = new URLSearchParams(location.search), compartido = [q.get("title"), q.get("text"), q.get("url")].filter(Boolean).join("\n");
+if (compartido) { history.replaceState(null, "", location.pathname); almacen.crear({ nota: compartido }); avisar("Guardado en Cuaderno."); }
+
+// La vuelta de Google también llega en la dirección: se lee antes de elegir la pantalla.
+const deGoogle = globalThis.claude?.use ? null : (g => ({ google: g, vuelta: g.recibir() }))(crearGoogle());
+addEventListener("hashchange", mostrar); mostrar();
+for (const ev of ["online", "focus"]) addEventListener(ev, () => { if (almacen.estado() === "sin-conexion") almacen.sincronizar(); });
+document.addEventListener("visibilitychange", () => almacen.sincronizar());
+
+if (globalThis.claude?.use) {
+  claude.use("sample").then(s => { if (s) ia = async p => (await s(p)).text; });
+  claude.use("mcp").then(m => { if (m) { aDocs.usarClaude(m); if (/^#texto-/.test(location.hash)) { const b = $("[data-h=docs]"); if (b) b.textContent = "Crear Google Doc"; } } });
+  remotoClaude().then(r => r && almacen.usarRemoto(r)).catch(e => console.warn("Sin sincronización", e));
+} else {
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(e => console.warn(e));
+  const instalar = async () => { const p = pedirInstalar; pedirInstalar = null; pintarEstado(); await p?.prompt(); };
+  addEventListener("beforeinstallprompt", e => { e.preventDefault(); pedirInstalar = e; pintarEstado(); if (!compartido) avisar("Podés tenerla como app.", { texto: "Instalar", hacer: instalar }); });
+  $("#instalar").onclick = () => { $("#copia").close(); instalar(); };
+  $("#drive").onclick = () => google.conectar();
+  // Nunca se va a Google mientras se está escribiendo.
+  const libre = () => !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName) && !document.querySelector("dialog[open]");
+  const renovar = () => google.renovar(libre);
+  google = deGoogle.google;
+  if (deGoogle.vuelta === "error") avisar("Google no dio el permiso. Tus textos siguen guardados acá.");
+  if (deGoogle.vuelta === "ok") avisar("Conectado con tu Drive.");
+  if (google.conectado() && google.vigente()) almacen.usarRemoto(google.remoto()).then(() => google.averiguarCorreo()).then(pintarEstado);
+  else setTimeout(renovar, compartido ? 3000 : 0);
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") renovar(); });
+  pintarEstado();
+}
