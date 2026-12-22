@@ -1,0 +1,212 @@
+import { nombre, contarPalabras, ESTADOS, SECCIONES } from "../base/modelo.js";
+import { achicar } from "../base/fotos.js";
+import { DIA, preguntar, ultimaFrase, masCercano } from "./preguntas.js";
+import { paraSeguir } from "./seguir.js";
+import { sugerencias } from "../constelacion/cruces.js";
+import { armar, sumar } from "./borrador.js";
+
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const ESTADO = { idea: "Idea", borrador: "Borrador", listo: "Listo para subir", publicado: "Publicado" };
+const plano = s => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+const dia = () => { const d = new Date(); return Math.floor((d - d.getTimezoneOffset() * 6e4) / 864e5); };
+const recordar = (k, v) => { try { if (v === undefined) return localStorage.getItem(k) || ""; localStorage.setItem(k, v); } catch { return ""; } };
+const hace = f => { const d = Math.max(1, Math.round((Date.now() - Date.parse(f)) / 864e5)), r = new Intl.RelativeTimeFormat("es", { numeric: "auto" }); return d < 14 ? r.format(-d, "day") : d < 60 ? r.format(-Math.round(d / 7), "week") : r.format(-Math.round(d / 30), "month"); };
+const segura = u => /^https:\/\//.test(u || "");
+const EN_CURSO = { antes: null, traba: null };
+
+// Palabras a partir de las que se ofrece ayuda para cerrar.
+const LARGO = 120;
+
+// Muestra las fotos de un texto dentro de `caja`. Devuelve cómo liberar la memoria.
+function verFotos(caja, almacen, fotos, quitar) {
+  const urls = [];
+  caja.innerHTML = fotos.map((f, i) => `<figure><img alt="Foto ${i + 1}">${quitar ? `<button data-h="sacar-foto" data-id="${esc(f.id)}" aria-label="Quitar la foto ${i + 1}">Quitar</button>` : ""}</figure>`).join("");
+  fotos.forEach(async (f, i) => { try { const u = await almacen.urlFoto(f); if (u) { urls.push(u); const img = caja.querySelectorAll("img")[i]; if (img) img.src = u; } } catch (e) { console.warn("Foto sin cargar", e); } });
+  return () => urls.forEach(u => u.startsWith("blob:") && URL.revokeObjectURL(u));
+}
+
+async function leerFotos(archivos, almacen, avisar) {
+  const L = []; let malas = 0;
+  for (const a of archivos) try { L.push(await almacen.guardarFoto(await achicar(a))); } catch (e) { console.warn(e); malas++; }
+  if (malas) avisar(malas === 1 ? "No se pudo leer una foto. Probá con JPG o PNG." : `No se pudieron leer ${malas} fotos. Probá con JPG o PNG.`);
+  return L;
+}
+
+export function montar(raiz, almacen, { abrir, avisar, ia, ruta, aDocs }) {
+  const [vista, id] = ruta;
+  if (vista === "texto") return montarTexto(raiz, almacen, { avisar, ia, id, aDocs });
+  if (vista === "desarrollar") return montarDesarrollo(raiz, almacen, { abrir, avisar, ia, id });
+  return montarLista(raiz, almacen, { avisar });
+}
+
+function montarLista(raiz, almacen, { avisar }) {
+  let q = dia() % DIA.length, propuesta = 0, fotos = JSON.parse(recordar("faen.fotos") || "[]"), ver = "todo", busca = "", soltarFotos = () => {}, ocupado = false;
+  raiz.innerHTML = `<div class="cuaderno"><form class="cua-captura"><label for="cua-nota"><span id="cua-dia"></span><textarea id="cua-nota" rows="2" placeholder="Anotá una idea, una frase, un enlace…"></textarea></label>
+    <div class="cua-fotos" hidden></div><div class="fila"><button class="p">Guardar</button><span class="cua-archivo">Fotos<input type="file" accept="image/*" multiple aria-label="Agregar fotos"></span><button type="button" data-h="otra">Otra pregunta</button></div></form>
+    <section class="cua-retomar" hidden></section>
+    <section class="cua-cosas"><div class="cua-filtros" hidden><input type="search" aria-label="Buscar" placeholder="Buscar"><select aria-label="Qué mostrar"></select></div><ul class="cua-lista"></ul></section></div>`;
+  const $ = s => raiz.querySelector(s), nota = $("#cua-nota");
+  nota.value = recordar("faen.nota");
+  const pintarDia = () => { $("#cua-dia").textContent = DIA[q]; };
+  function pintar() {
+    const todos = almacen.listar(), b = plano(busca.trim());
+    const L = todos.filter(t => (ver === "todo" || t.estado === ver) && (!b || plano([t.titulo, t.nota, t.cuerpo, t.tema].join(" ")).includes(b)));
+    $(".cua-filtros").hidden = todos.length < 2;
+    $("select").innerHTML = [["todo", `Todo (${todos.length})`], ...ESTADOS.map(e => [e, `${{ idea: "Ideas", borrador: "Borradores", listo: "Listos para subir", publicado: "Publicados" }[e]} (${todos.filter(t => t.estado === e).length})`])].map(([v, n]) => `<option value="${v}"${v === ver ? " selected" : ""}>${n}</option>`).join("");
+    $(".cua-lista").innerHTML = L.map(t => { const p = contarPalabras(t.cuerpo), f = t.fotos.length, medio = t.enCurso?.antes;
+      return `<li><a href="#texto-${esc(t.id)}">${esc(nombre(t))}<small>${[ESTADO[t.estado], p && `${p} ${p === 1 ? "palabra" : "palabras"}`, f && `${f} ${f === 1 ? "foto" : "fotos"}`].filter(Boolean).join(", ")}</small></a>${t.estado === "idea" ? `<button data-h="desarrollar" data-id="${esc(t.id)}">${medio ? "Seguir desarrollando" : "Desarrollar"}</button>` : ""}</li>`; }).join("")
+      || `<li class="cua-vacio">${todos.length ? "Nada coincide con lo que buscás." : "Todavía no hay nada anotado. Alcanza con una línea: después, cuatro preguntas la convierten en un primer borrador."}</li>`;
+    const P = paraSeguir(todos, dia()), r = P[propuesta % P.length], c = $(".cua-retomar"); c.hidden = !r;
+    if (r) { const t = r.texto, u = ultimaFrase(t.cuerpo), desarrollo = t.enCurso?.antes && !t.enCurso?.traba?.respuesta?.trim();
+      const [de, boton] = { medias: ["Quedó a medias", desarrollo ? "Seguir con las preguntas" : "Seguir escribiendo"], borrador: ["Un borrador sin terminar", "Seguir escribiendo"], listo: ["Listo para subir", "Abrir"], idea: [`La anotaste ${hace(t.creado)}`, "Desarrollar esta idea"] }[r.tipo];
+      c.innerHTML = `<h2>Para seguir hoy</h2><div><p class="cua-chico">${de}</p><p>${esc(nombre(t))}</p>${r.tipo !== "idea" && u && u !== nombre(t) ? `<p class="cua-chico">Lo último que escribiste: «${esc(u)}»</p>` : ""}</div><button class="p" data-h="${r.tipo === "idea" || r.tipo === "medias" && desarrollo ? "desarrollar" : "abrir"}" data-id="${esc(t.id)}">${boton}</button>${P.length > 1 ? '<button data-h="proxima">Mostrar otro</button>' : ""}`; }
+  }
+  const pintarFotos = () => { recordar("faen.fotos", JSON.stringify(fotos)); soltarFotos(); const c = $(".cua-captura .cua-fotos"); c.hidden = !fotos.length; soltarFotos = verFotos(c, almacen, fotos, true); };
+  raiz.onclick = e => { const b = e.target.closest("[data-h]"); if (!b) return;
+    if (b.dataset.h === "otra") { q = (q + 1) % DIA.length; pintarDia(); }
+    if (b.dataset.h === "desarrollar") location.hash = "desarrollar-" + b.dataset.id;
+    if (b.dataset.h === "abrir") location.hash = "texto-" + b.dataset.id;
+    if (b.dataset.h === "proxima") { propuesta++; pintar(); $("[data-h=proxima]")?.focus(); }
+    if (b.dataset.h === "sacar-foto") { fotos = fotos.filter(f => f.id !== b.dataset.id); pintarFotos(); } };
+  raiz.oninput = e => { if (e.target === nota) recordar("faen.nota", nota.value); if (e.target.type === "search") { busca = e.target.value; pintar(); } };
+  raiz.onchange = async e => {
+    if (e.target.matches("select")) { ver = e.target.value; pintar(); }
+    if (e.target.type === "file") { const a = [...e.target.files]; e.target.value = ""; ocupado = true; $(".cua-captura .p").disabled = true; fotos.push(...await leerFotos(a, almacen, avisar)); recordar("faen.fotos", JSON.stringify(fotos)); ocupado = false; if (!raiz.contains(nota)) return; $(".cua-captura .p").disabled = false; pintarFotos(); } };
+  $("form").onsubmit = e => { e.preventDefault(); const v = nota.value.trim();
+    if (ocupado) return; if (!v && !fotos.length) return nota.focus();
+    const t = almacen.crear({ nota: v, fotos }); nota.value = ""; recordar("faen.nota", ""); fotos = []; pintarFotos();
+    avisar("Idea guardada.", { texto: "Desarrollar", hacer: () => { location.hash = "desarrollar-" + t.id; } }); };
+  pintarDia(); pintar(); if (fotos.length) pintarFotos();
+  const baja = almacen.suscribir(pintar);
+  return () => { baja(); soltarFotos(); };
+}
+
+function montarDesarrollo(raiz, almacen, { abrir, avisar, ia, id }) {
+  const t0 = almacen.obtener(id); if (!t0) return noEsta(raiz, almacen, id);
+  let c = structuredClone(t0.enCurso?.antes) || { k: 0, pasos: [{}, {}, {}, {}] }, turno = 0;
+  const guardar = () => { const t = almacen.obtener(id); if (t) almacen.cambiar(id, { enCurso: { ...EN_CURSO, ...t.enCurso, antes: structuredClone(c) } }); };
+  raiz.innerHTML = `<div class="cua-desarrollar"><a class="cua-volver" href="#cuaderno">Volver al cuaderno</a><p class="cua-nota">${esc(t0.nota || nombre(t0))}</p><div class="cua-fotos"></div>
+    <div><div class="cua-avance" aria-hidden="true"></div><p class="cua-chico"></p></div><h1 class="cua-pregunta" aria-live="polite"></h1>
+    <textarea id="cua-resp" aria-label="Tu respuesta" placeholder="Escribí sin corregir."></textarea><button class="p" data-h="seguir"></button><div class="fila"><button data-h="atras">Anterior</button><button data-h="otra">Otra pregunta</button><button data-h="saltear">Saltear</button></div><button class="cua-ya" data-h="ya" hidden>Ya puedo escribir</button></div>`;
+  const $ = s => raiz.querySelector(s), resp = $("textarea"), soltar = verFotos($(".cua-fotos"), almacen, t0.fotos);
+  // Con una respuesta alcanza para armar el borrador: no hace falta pasar por las cuatro.
+  const pintarYa = () => { $("[data-h=ya]").hidden = c.k === 3 || !c.pasos.some(x => x.respuesta?.trim()); };
+  async function pintar(nueva) {
+    const p = c.pasos[c.k], mio = ++turno, ultimo = c.k === 3;
+    pintarYa();
+    $(".cua-avance").innerHTML = c.pasos.map((_, i) => `<i class="${i <= c.k ? "ya" : ""}"></i>`).join("");
+    $(".cua-chico").textContent = `Pregunta ${c.k + 1} de 4`;
+    resp.value = p.respuesta || ""; $("[data-h=atras]").disabled = !c.k; $("[data-h=seguir]").textContent = ultimo ? "Ver el borrador" : "Siguiente";
+    if (!p.pregunta || nueva) {
+      const evitar = [...(p.vistas || []), ...c.pasos.map(x => x.pregunta).filter(Boolean)];
+      $(".cua-pregunta").textContent = "Pensando una pregunta…"; $("[data-h=otra]").disabled = true;
+      // La primera sale de la lista: aparece al instante, justo cuando cuesta arrancar.
+      const nuevaP = await preguntar(c.k || nueva ? ia : null, { texto: almacen.obtener(id) || t0, momento: "antes", paso: c.k, previas: c.pasos, evitar, cerca: masCercano(almacen.obtener(id) || t0, almacen.listar()) });
+      if (mio !== turno) return;
+      p.pregunta = nuevaP; p.vistas = [...(p.vistas || []), nuevaP].slice(-6); $("[data-h=otra]").disabled = false; if (c.k || nueva) guardar();
+    }
+    $(".cua-pregunta").textContent = p.pregunta;
+  }
+  const mover = d => {
+    if (c.k + d > 3) return terminar();
+    c.k += d; guardar(); pintar(); resp.focus(); raiz.scrollTop = 0;
+  };
+  function terminar() {
+    const t = almacen.obtener(id), hecho = t && armar(t, c.pasos), enCurso = { ...EN_CURSO, ...t?.enCurso, antes: null };
+    if (!t) return;
+    turno++;
+    almacen.cambiar(id, { ...hecho, enCurso });
+    if (hecho) abrir(id); else { location.hash = "cuaderno"; avisar("No respondiste ninguna, así que la idea quedó como estaba."); }
+  }
+  resp.oninput = () => { c.pasos[c.k].respuesta = resp.value; guardar(); pintarYa(); };
+  raiz.onclick = e => { const h = e.target.closest("[data-h]")?.dataset.h;
+    if (h === "seguir") { if (!c.pasos[c.k].pregunta) c.pasos[c.k].pregunta = ""; mover(1); }
+    if (h === "ya") terminar();
+    if (h === "atras") mover(-1);
+    if (h === "otra") pintar(true);
+    if (h === "saltear") { c.pasos[c.k].respuesta = ""; mover(1); } };
+  pintar(); resp.focus({ preventScroll: true });
+  return () => { turno++; soltar(); };
+}
+
+// Al abrir un enlace directo, el texto puede llegar recién cuando termina de sincronizar.
+function noEsta(raiz, almacen, id) {
+  raiz.innerHTML = '<div class="cuaderno"><p class="cua-vacio">Este texto no está en este dispositivo. Si lo escribiste en otro, va a aparecer cuando termine de sincronizar. <a href="#cuaderno">Volver al cuaderno</a></p></div>';
+  return almacen.suscribir(() => { if (almacen.obtener(id)) dispatchEvent(new Event("hashchange")); });
+}
+
+function montarTexto(raiz, almacen, { avisar, ia, id, aDocs }) {
+  const t0 = almacen.obtener(id); if (!t0) return noEsta(raiz, almacen, id);
+  let cursor = t0.cuerpo.length, soltarFotos = () => {}, clavesFotos = null, turno = 0, traba = structuredClone(t0.enCurso?.traba) || null, sugeridas = "", vistas = { traba: [], cierre: [] };
+  raiz.innerHTML = `<div class="cua-texto"><div class="cua-hoja"><a class="cua-volver" href="#cuaderno">Volver al cuaderno</a>
+    <input id="cua-titulo" aria-label="Título" placeholder="Título"><p class="cua-nota" id="cua-origen"></p><p class="cua-endoc" id="cua-endoc" hidden></p>
+    <textarea class="cua-cuerpo" id="cua-cuerpo" aria-label="Texto" placeholder="Escribí acá."></textarea><p class="cua-chico" id="cua-palabras"></p><div class="cua-fotos"></div></div>
+    <div class="cua-lado"><section class="cua-traba"></section>
+    <section class="cua-bloque"><span class="cua-archivo">Agregar fotos<input type="file" accept="image/*" multiple aria-label="Agregar fotos"></span><div id="cua-docs" class="cua-unidos"></div></section>
+    <section class="cua-bloque"><label>Estado<select id="cua-estado">${ESTADOS.map(e => `<option value="${e}">${ESTADO[e]}</option>`).join("")}</select></label><label>Sección del blog<select id="cua-seccion"><option value="">Sin elegir</option>${SECCIONES.map(s => `<option>${esc(s)}</option>`).join("")}</select></label></section>
+    <section class="cua-bloque"><h2>Se conecta con</h2><div class="cua-unidos" id="cua-unidos"></div><div id="cua-sugeridas" class="cua-unidos"></div><label>Conectar con otro texto<select id="cua-conectar"></select></label></section>
+    <section class="cua-bloque"><button data-h="borrar">Borrar este texto</button></section></div></div>`;
+  const $ = s => raiz.querySelector(s), titulo = $("#cua-titulo"), cuerpo = $("#cua-cuerpo");
+  const poner = (el, v) => { if (el.value !== v) { const { selectionStart: a, selectionEnd: b } = el, foco = document.activeElement === el; el.value = v; if (foco) el.setSelectionRange(a, b); } };
+  const guardarTraba = () => { const t = almacen.obtener(id); if (t) almacen.cambiar(id, { enCurso: { ...EN_CURSO, ...t.enCurso, traba: traba && structuredClone(traba) } }); };
+  function pintar() {
+    const t = almacen.obtener(id); if (!t) return;
+    poner(titulo, t.titulo); poner(cuerpo, t.cuerpo); titulo.placeholder = t.cuerpo || t.nota ? nombre({ ...t, titulo: "" }) : "Título";
+    const o = [t.pregunta, t.cuerpo.includes(t.nota) ? "" : t.nota].filter(Boolean).join("\n"); $("#cua-origen").textContent = o; $("#cua-origen").hidden = !o;
+    const p = contarPalabras(t.cuerpo); $("#cua-palabras").textContent = `${p} ${p === 1 ? "palabra" : "palabras"}`;
+    $("#cua-estado").value = t.estado;
+    const s = $("#cua-seccion"); if (t.seccion && ![...s.options].some(x => x.value === t.seccion)) s.add(new Option(t.seccion)); s.value = t.seccion;
+    const k = JSON.stringify(t.fotos); if (k !== clavesFotos) { clavesFotos = k; soltarFotos(); soltarFotos = verFotos($(".cua-fotos"), almacen, t.fotos, true); }
+    const C = almacen.conexiones().filter(c => c.a === id || c.b === id).map(c => [c, almacen.obtener(c.a === id ? c.b : c.a)]);
+    $("#cua-unidos").innerHTML = C.map(([c, x]) => `<div class="cua-unido"><a href="#texto-${esc(x.id)}">${esc(nombre(x))}</a><button data-h="desunir" data-id="${esc(c.id)}" aria-label="Quitar la conexión con ${esc(nombre(x))}">Quitar</button></div>`).join("") || '<p class="cua-chico">Todavía con ninguno.</p>';
+    const ya = new Set([id, ...C.map(([, x]) => x.id)]);
+    if (document.activeElement !== $("#cua-conectar")) $("#cua-conectar").innerHTML = '<option value="">Elegir…</option>' + almacen.listar().filter(x => !ya.has(x.id)).map(x => `<option value="${esc(x.id)}">${esc(nombre(x))}</option>`).join("");
+    // Las palabras en común se recalculan cada tanto, no con cada letra.
+    const s2 = [p >> 4, t.titulo, [...ya].join()].join("|"); if (s2 !== sugeridas) { sugeridas = s2;
+      const S = sugerencias(t, almacen.listar(), almacen.conexiones(), 2);
+      $("#cua-sugeridas").innerHTML = S.length ? `<p class="cua-chico">Podría conectarse con</p>${S.map(({ texto: x, palabras: w }) => `<div class="cua-unido"><a href="#texto-${esc(x.id)}">${esc(nombre(x))}<small>Comparten: ${esc(w.slice(0, 3).join(", "))}</small></a><button data-h="unir" data-id="${esc(x.id)}" aria-label="Conectar con ${esc(nombre(x))}">Conectar</button></div>`).join("")}` : ""; }
+    const cierra = $("[data-h=cerrarlo]"); if (cierra) cierra.hidden = p < LARGO;
+    const ed = $("#cua-endoc"), enDoc = segura(t.doc) ? t.doc : ""; if (ed.dataset.v !== enDoc) { ed.dataset.v = enDoc; ed.hidden = !enDoc; ed.innerHTML = enDoc ? `Este texto ya está en Google Docs. Seguilo ahí: lo que cambies acá no pasa al Doc. <a href="${esc(enDoc)}" target="_blank" rel="noopener">Abrir el Doc</a>` : ""; }
+    const d = $("#cua-docs"), clave = t.doc + (t.cuerpo.trim() ? 1 : 0); if (d.dataset.v !== clave) { d.dataset.v = clave; d.innerHTML = segura(t.doc) ? `<a href="${esc(t.doc)}" target="_blank" rel="noopener">Abrir el Google Doc</a>` : `<button data-h="docs"${t.cuerpo.trim() ? "" : " disabled"}>${aDocs.directo() ? "Crear Google Doc" : "Copiar para Google Docs"}</button>`; }
+  }
+  function pintarTraba(pensando) {
+    const t = almacen.obtener(id), c = $(".cua-traba");
+    if (pensando) { c.innerHTML = '<p class="cua-pregunta" role="status">Pensando una pregunta…</p>'; return; }
+    c.innerHTML = traba ? `<p class="cua-pregunta" aria-live="polite">${esc(traba.pregunta)}</p><textarea id="cua-traba" rows="4" aria-label="Tu respuesta" placeholder="Respondé sin corregir.">${esc(traba.respuesta)}</textarea><button class="p" data-h="sumar">${traba.momento === "cierre" ? "Sumar al final" : "Sumar al texto"}</button><div class="fila"><button data-h="otra">Otra pregunta</button><button data-h="cerrar">Cerrar</button></div>`
+      : `<div class="fila"><button class="p" data-h="trabe">Me trabé</button><button data-h="cerrarlo"${contarPalabras(t.cuerpo) < LARGO ? " hidden" : ""}>Ayudame a cerrarlo</button></div>${t.estado === "idea" || !t.cuerpo.trim() ? '<button data-h="desarrollar">Desarrollar con preguntas</button>' : ""}<p class="cua-chico">Te hago una pregunta sobre lo que estás escribiendo.</p>`;
+  }
+  const hacer = {
+    trabe: () => hacer.preguntar("traba"),
+    cerrarlo: () => hacer.preguntar("cierre"),
+    otra: () => hacer.preguntar(traba?.momento || "traba"),
+    async preguntar(momento) { const mio = ++turno, t = almacen.obtener(id), antes = traba?.respuesta || "", hechas = [...new Set([...t.respuestas.filter(r => r.momento === momento).map(r => r.pregunta), ...((traba?.momento || "traba") === momento && traba?.vistas || []), ...vistas[momento]])].slice(-12);
+      const i = t.cuerpo.lastIndexOf("\n\n", Math.max(0, cursor - 1)), f = t.cuerpo.indexOf("\n\n", cursor), parrafo = t.cuerpo.slice(i < 0 ? 0 : i, f < 0 ? undefined : f);
+      pintarTraba(true); const p = await preguntar(ia, { texto: t, momento, parrafo, previas: t.respuestas.slice(-4), evitar: hechas, cerca: masCercano(t, almacen.listar()) });
+      if (mio !== turno) return; vistas[momento] = [...hechas, p].slice(-12); traba = { pregunta: p, respuesta: antes, vistas: vistas[momento], momento }; guardarTraba(); pintarTraba(); $("#cua-traba").focus(); },
+    sumar() { const r = traba.respuesta.trim(); if (!r) return $("#cua-traba").focus(); const t = almacen.obtener(id), previo = { cuerpo: t.cuerpo, respuestas: t.respuestas, estado: t.estado };
+      const momento = traba.momento || "traba", nuevo = sumar(t.cuerpo, r, momento === "cierre" ? undefined : cursor), pregunta = traba.pregunta; traba = null;
+      almacen.cambiar(id, { cuerpo: nuevo, estado: t.estado === "idea" ? "borrador" : t.estado, respuestas: [...t.respuestas, { pregunta, respuesta: r, momento }], enCurso: { ...EN_CURSO, ...t.enCurso, traba: null } }); pintarTraba();
+      avisar("Sumado al texto.", { texto: "Deshacer", hacer: () => { if (almacen.obtener(id)?.cuerpo === nuevo) almacen.cambiar(id, previo); else avisar("Ya cambiaste el texto. Sacalo a mano para no perder lo nuevo."); } }); },
+    cerrar() { turno++; traba = null; guardarTraba(); pintarTraba(); },
+    desarrollar() { location.hash = "desarrollar-" + id; },
+    "sacar-foto"(b) { const t = almacen.obtener(id), f = t.fotos; almacen.cambiar(id, { fotos: f.filter(x => x.id !== b.dataset.id) }); avisar("Foto quitada.", { texto: "Deshacer", hacer: () => almacen.cambiar(id, { fotos: f }) }); },
+    desunir(b) { const c = almacen.conexiones().find(x => x.id === b.dataset.id); if (!c) return; almacen.desconectar(c.id); avisar("Conexión quitada.", { texto: "Deshacer", hacer: () => almacen.conectar(c.a, c.b, c.motivo) }); },
+    unir(b) { const c = almacen.conectar(id, b.dataset.id, ""); avisar("Conectados.", { texto: "Deshacer", hacer: () => almacen.desconectar(c.id) }); },
+    borrar() { const volver = almacen.borrar(id); location.hash = "cuaderno"; avisar("Texto borrado.", { texto: "Deshacer", hacer: volver }); },
+    async docs(b) { b.disabled = true; try { const t = almacen.obtener(id), r = await aDocs.pasar(t); if (r.enlace) almacen.cambiar(id, { doc: r.enlace }); avisar(r.aviso); } catch (e) { console.warn(e); avisar(e.mostrar || "No se pudo pasar a Google Docs. El texto sigue acá."); } b.disabled = false; },
+  };
+  raiz.onclick = e => { const b = e.target.closest("[data-h]"); if (b) hacer[b.dataset.h](b); };
+  raiz.oninput = e => {
+    if (e.target === titulo) almacen.cambiar(id, { titulo: titulo.value });
+    if (e.target === cuerpo) { const t = almacen.obtener(id); almacen.cambiar(id, { cuerpo: cuerpo.value, ...(t.estado === "idea" && cuerpo.value.trim() && { estado: "borrador" }) }); }
+    if (e.target.id === "cua-traba") { traba.respuesta = e.target.value; guardarTraba(); } };
+  for (const ev of ["keyup", "click", "input", "blur"]) cuerpo.addEventListener(ev, () => { cursor = cuerpo.selectionStart; });
+  raiz.onchange = async e => { const v = e.target.value;
+    if (e.target.id === "cua-estado") { const t = almacen.cambiar(id, { estado: v });
+      if (v === "listo" && !segura(t.doc) && t.cuerpo.trim()) avisar("Para publicarlo, pasalo a Google Docs y usá Margen en la compu.", { texto: $("[data-h=docs]").textContent, hacer: () => $("[data-h=docs]")?.click() }); } if (e.target.id === "cua-seccion") almacen.cambiar(id, { seccion: v });
+    if (e.target.id === "cua-conectar" && v) { e.target.blur(); almacen.conectar(id, v, ""); }
+    if (e.target.type === "file") { const a = [...e.target.files]; e.target.value = ""; const F = await leerFotos(a, almacen, avisar), t = almacen.obtener(id); if (F.length && t) almacen.cambiar(id, { fotos: [...t.fotos, ...F] }); } };
+  pintar(); pintarTraba();
+  const baja = almacen.suscribir(pintar);
+  return () => { turno++; baja(); soltarFotos(); };
+}
