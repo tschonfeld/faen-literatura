@@ -13,8 +13,8 @@
       <button type="button" class="chip" data-region="" aria-pressed="false">Todo</button>
     </div>
   </div>
-  <div class="mapa" id="mapa" role="region" aria-label="Mapa con los lugares de las crónicas"></div>
-  <p class="mapa-nota">{{ puntos.length }} lugares. Tocá un punto para ver los textos escritos ahí. La línea punteada sigue el recorrido del <a href="/serie/{{ 'Erasmus: diario de viaje' | slugify }}/">diario de Erasmus</a>. <a href="/galeria/">Ver la galería de fotos →</a></p>
+  <div class="mapa" id="mapa" role="region" aria-label="Mapa con los lugares de las crónicas"{% if site.claveCarto %} data-carto="{{ site.claveCarto }}"{% endif %}></div>
+  <p class="mapa-nota">{{ puntos.length }} lugares. Tocá un punto para ver los textos escritos ahí. La línea punteada sigue el recorrido del <a href="/serie/{{ 'Erasmus: diario de viaje' | slugify }}/">diario de Erasmus</a>.{% if galeria.length %} <a href="/galeria/">Ver la galería de fotos →</a>{% endif %}</p>
   <script type="application/json" id="mapa-datos">{{ puntos | dump | safe }}</script>
   <noscript><ul>{% for p in puntos %}<li>{{ p.n }}: {% for t in p.t %}<a href="{{ t.u }}">{{ t.t }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</li>{% endfor %}</ul></noscript>
 </section>

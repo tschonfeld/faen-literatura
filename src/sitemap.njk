@@ -5,7 +5,9 @@ eleventyExcludeFromCollections: true
 <?xml version="1.0" encoding="utf-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 {%- for p in collections.all %}
-{%- if p.url and not ("404" in p.url) and not p.url.startsWith("/wp/") %}
+{#- Sin las secciones vacías ni la galería mientras no tenga fotos #}
+{%- set vacia = (p.data.seccion and not (collections.posts | enSeccion(p.data.seccion)).length) or (p.url == "/galeria/" and not galeria.length) %}
+{%- if p.url and not vacia and not ("404" in p.url) and not p.url.startsWith("/wp/") %}
   <url><loc>{{ p.url | absoluta(site.url) }}</loc>{% if "/posts/" in p.inputPath %}<lastmod>{{ p.date | fechaISO }}</lastmod>{% endif %}</url>
 {%- endif %}
 {%- endfor %}

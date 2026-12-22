@@ -25,7 +25,7 @@ scripts: ["/js/cita.js"]
   {% if imagen %}<figure class="portada"><img src="{{ imagen }}" alt=""></figure>{% endif %}
   <div class="texto">
     {{ content | safe }}
-  </div>
+  <!--fin-texto--></div>
   {% if etiquetas %}<p class="nota-etiquetas"><span class="rotulo">Etiquetas</span>{% for e in etiquetas %}<a href="/archivo/?etiqueta={{ e | urlencode }}">{{ e }}</a>{% endfor %}</p>{% endif %}
   <p class="tip-cita">Tip: seleccioná una frase del texto para compartirla como imagen.</p>
 </article>

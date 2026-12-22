@@ -248,6 +248,10 @@ content:
         label: Literaturas de «Apuntes Lit.»
         type: string
         list: true
+      - name: claveCarto
+        label: Clave de CARTO para el mapa (opcional)
+        description: "Gratis para sitios no comerciales en carto.com/basemaps/apikey. Pegala tal cual: el mapa pasa al estilo claro y sobrio. Si queda vacía, usa el mapa de OpenStreetMap."
+        type: string
       - name: instagram
         label: Usuario de Instagram (sin @)
         type: string

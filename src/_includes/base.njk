@@ -139,7 +139,7 @@
       <li><a href="/series/">Series</a></li>
       <li><a href="/archivo/">Archivo</a></li>
       <li><a href="/azar/">Un texto al azar</a></li>
-      <li><a href="/galeria/">Galería de viajes</a></li>
+      {% if galeria.length %}<li><a href="/galeria/">Galería de viajes</a></li>{% endif %}
       <li><a href="/guardados/">Guardados</a></li>
       <li><a href="/sobre/">Sobre FAEN</a></li>
     </ul>
@@ -166,7 +166,7 @@
 <footer class="pie">
   <a class="marca-pie" href="/">{{ site.titulo }}</a>
   <p>{{ site.subtitulo }} · {{ "now" | fechaAnio }}</p>
-  <p class="pie-links">{% if site.instagram %}<a href="https://www.instagram.com/{{ site.instagram }}/" target="_blank" rel="noopener">Instagram @{{ site.instagram }}</a> · {% endif %}<a href="/archivo/">Archivo</a> · <a href="/galeria/">Galería</a> · <a href="/feed.xml">RSS</a> · <a href="/buscar/">Buscar</a> · <a href="/guardados/">Guardados</a></p>
+  <p class="pie-links">{% if site.instagram %}<a href="https://www.instagram.com/{{ site.instagram }}/" target="_blank" rel="noopener">Instagram @{{ site.instagram }}</a> · {% endif %}<a href="/archivo/">Archivo</a> · {% if galeria.length %}<a href="/galeria/">Galería</a> · {% endif %}<a href="/feed.xml">RSS</a> · <a href="/buscar/">Buscar</a> · <a href="/guardados/">Guardados</a></p>
 </footer>
 <script src="/faen.js" defer></script>
 {%- if scripts %}{% for js in scripts %}
