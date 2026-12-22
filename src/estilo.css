@@ -553,6 +553,10 @@ main{min-height:55vh}
 .mapa{height:clamp(340px,58vh,520px);background:var(--crema-2);border:1px solid var(--tinta);z-index:0}
 .mapa .leaflet-tile-pane{filter:sepia(.28) saturate(.75) contrast(.98)}
 :root[data-tema="oscuro"] .mapa .leaflet-tile-pane{filter:none}
+/* OpenStreetMap es más colorido y no tiene versión oscura: se apaga con filtros */
+.mapa.mapa-osm .leaflet-tile-pane{filter:grayscale(.75) sepia(.3) contrast(.92) brightness(1.04)}
+:root[data-tema="oscuro"] .mapa.mapa-osm .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) grayscale(.7) brightness(.85)}
+@media (prefers-color-scheme:dark){:root:not([data-tema]) .mapa.mapa-osm .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) grayscale(.7) brightness(.85)}}
 .mapa-nota{font-size:14px;color:var(--gris);margin:10px 0 0}
 .mapa-nota a{color:var(--carmin)}
 .punto{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--banda);color:#f5eee1;font:600 13px/1 var(--texto);border:2px solid #f5eee1;box-shadow:0 4px 12px -2px rgba(0,0,0,.45);transition:transform .25s cubic-bezier(.3,1.6,.5,1)}

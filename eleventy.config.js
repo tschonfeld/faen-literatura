@@ -133,8 +133,10 @@ export default function (cfg) {
   cfg.addFilter("plano", plano);
 
   // Descripción corta para buscadores y redes (~160 caracteres)
-  // (si el HTML tiene <div class="texto">, usa solo esa parte)
-  const cuerpo = (html = "") => String(html).split('<div class="texto">')[1] || String(html);
+  // (si el HTML tiene <div class="texto">, usa solo esa parte: lo que viene después,
+  // como «Seguí leyendo», trae imágenes de otros posts)
+  const cuerpo = (html = "") =>
+    (String(html).split('<div class="texto">')[1] || String(html)).split("<!--fin-texto-->")[0];
   cfg.addFilter("descripcion", (html, resumen) => {
     const t = resumen ? plano(resumen) : plano(cuerpo(html));
     if (t.length <= 160) return t;
@@ -218,6 +220,7 @@ export default function (cfg) {
     const puntos = new Map(), faltan = new Set();
     for (const p of [...posts].sort((a, b) => a.date - b.date))
       for (const nombre of p.data.lugares || []) {
+        if (typeof nombre !== "string") continue; // post sin «lugares»: hereda la lista global
         const l = coords.get(String(nombre).toLowerCase());
         if (!l) { faltan.add(nombre); continue; }
         if (!puntos.has(l.nombre))

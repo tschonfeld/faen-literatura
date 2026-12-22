@@ -38,3 +38,5 @@ Para borrarlo: menú «⋯» del post → *Delete*.
 - **Series** (`/series/`): en Pages CMS, completá *Serie* con el nombre exacto y, si querés, *Número dentro de la serie*. El post muestra «parte 3 de 5» y el índice de la serie.
 - **Instagram** en el pie: se cambia en `src/_data/site.json` (`instagram`).
 - **Newsletter**: el formulario aparece solo cuando `newsletter.usuario` en `src/_data/site.json` tiene el usuario de Buttondown.
+- **Mapa de viajes**: usa OpenStreetMap, sin cuenta. Si pedís una clave gratuita en carto.com/basemaps/apikey, pegala en Pages CMS → *Configuración del sitio* → *Clave de CARTO* y cambia solo.
+- **Galería**: los enlaces aparecen cuando hay al menos una foto cargada.

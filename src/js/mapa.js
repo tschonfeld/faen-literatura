@@ -1,4 +1,4 @@
-// Mapa de viajes de FAEN (Leaflet + mapas de CARTO/OpenStreetMap)
+// Mapa de viajes de FAEN (Leaflet + mapas de OpenStreetMap o CARTO)
 (function () {
   var el = document.getElementById("mapa"), datos = document.getElementById("mapa-datos");
   if (!el || !datos || !window.L) return;
@@ -10,10 +10,14 @@
   }
   // En el celular se mueve con dos dedos, para que un dedo siga bajando la página
   var mapa = L.map(el, { scrollWheelZoom: false, zoomSnap: 0.25, dragging: !L.Browser.mobile, tap: !L.Browser.mobile });
+  // Con clave de CARTO (site.json → claveCarto) usa su mapa sobrio; sin clave, el de OpenStreetMap.
+  var clave = el.dataset.carto;
+  if (!clave) el.classList.add("mapa-osm");
   function capa() {
-    return L.tileLayer("https://{s}.basemaps.cartocdn.com/" + (oscuro() ? "dark_all" : "light_all") + "/{z}/{x}/{y}{r}.png", {
-      maxZoom: 18, subdomains: "abcd",
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
+    var osm = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>';
+    if (!clave) return L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 18, attribution: osm });
+    return L.tileLayer("https://basemaps.cartocdn.com/" + (oscuro() ? "dark_all" : "light_all") + "/{z}/{x}/{y}{r}.png?key=" + encodeURIComponent(clave), {
+      maxZoom: 18, attribution: osm + ' &copy; <a href="https://carto.com/attributions">CARTO</a>',
     });
   }
   var base = capa().addTo(mapa);
