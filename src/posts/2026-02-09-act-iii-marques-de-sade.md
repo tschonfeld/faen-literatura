@@ -1,5 +1,5 @@
 ---
-title: "ACT III - Marqués de Sade"
+title: "ACT III: «Rodrigo o La torre encantada», del Marqués de Sade"
 date: 2026-02-09T00:55:28
 secciones:
   - "Horror & Weird"
@@ -11,6 +11,9 @@ etiquetas:
   - "Terror"
 serie: "ACT: antología de cuentos de terror"
 orden: 3
+autores:
+  - "Marqués de Sade"
+resumen: "Un rey tirano, una torre encantada en Toledo y un final con giro, innovador para su época."
 ---
 
 “Rodrigo o La torre encantada” de Donatien Alphonse Francois de Sade (Marqués de Sade)

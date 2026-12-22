@@ -1,5 +1,5 @@
 ---
-title: "ACT IV - Walter Scott"
+title: "ACT IV: «La historia de Willie el vagabundo», de Walter Scott"
 date: 2026-02-11T02:14:26
 secciones:
   - "Horror & Weird"
@@ -10,6 +10,9 @@ etiquetas:
   - "Literatura Inglesa"
 serie: "ACT: antología de cuentos de terror"
 orden: 4
+autores:
+  - "Walter Scott"
+resumen: "Un descenso al infierno para recuperar un recibo perdido, en la Escocia del siglo XVIII."
 ---
 
 “La historia de Willie el vagabundo”

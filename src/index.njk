@@ -4,7 +4,10 @@ layout: base.njk
 {%- set primero = collections.posts | destacado -%}
 {% if primero %}
 {%- set img = primero.data.imagen or (primero.templateContent | primeraImagen) %}
-<section class="destacado{% if img %} con-imagen{% endif %}">
+{#- Sin imagen: la tapa de la serie o la primera cita del texto #}
+{%- set tapaSerie = (collections.series | serieDe(primero.data.serie)) if (primero.data.serie and not img) else null %}
+{%- set cita = (primero.templateContent | primeraCita) if not (img or tapaSerie) else "" %}
+<section class="destacado{% if img or tapaSerie or cita %} con-imagen{% endif %}">
   <div class="dest-in">
     <p class="rotulo">{{ "Destacado" if primero.data.destacado else "Lo último" }}</p>
     {% if primero.data.secciones %}<p class="etiquetas">{% for s in primero.data.secciones %}<a href="/seccion/{{ s | slugify }}/">{{ s }}</a>{% endfor %}</p>{% endif %}
@@ -13,6 +16,8 @@ layout: base.njk
     <p class="dest-ext">{{ primero | extracto(55) }}</p>
     <a class="boton" href="{{ primero.url }}">Seguir leyendo</a>
   </div>
+  {% if tapaSerie %}<a class="dest-tapa" href="{{ primero.url }}" tabindex="-1" aria-hidden="true">{% set laSerie = tapaSerie %}{% set est = seriesEstilo | estiloSerie(primero.data.serie) %}{% set grande = false %}{% include "tapa.njk" %}</a>
+  {% elif cita %}<blockquote class="dest-cita"><p>{{ cita }}</p></blockquote>{% endif %}
   {% if img %}<a class="dest-img" href="{{ primero.url }}" tabindex="-1" aria-hidden="true"><img src="{{ img }}" alt=""></a>{% endif %}
 </section>
 {% endif %}
@@ -40,6 +45,13 @@ layout: base.njk
     <span class="rota-barra" aria-hidden="true"><span></span></span>
     <p class="rota-enlaces"><a class="enlace-azar" href="/azar/">Sorprendeme con un texto al azar</a> <a class="ver-todo" href="/archivo/">Ver el archivo completo →</a></p>
   </div>
+</section>
+{% endif %}
+{% if pasajes.length %}
+<section class="cita-dia revelar" aria-label="Cita del día">
+  <p class="rotulo">Cita del día</p>
+  {% for c in pasajes %}<blockquote{% if not loop.first %} hidden{% endif %}><p lang="{{ c.idioma or 'es' }}">{{ c.texto }}</p><footer>{{ c.autor }}{% if c.obra %}, <cite>{{ c.obra }}</cite>{% endif %}</footer></blockquote>{% endfor %}
+  <p><a class="ver-todo" href="/pasajes/">Todos los pasajes →</a></p>
 </section>
 {% endif %}
 <section class="bloque bloque-ancho">

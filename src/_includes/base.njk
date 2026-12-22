@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 {%- set esPost = page.inputPath and ("/posts/" in page.inputPath) %}
 {%- set tituloPag = (title + " · " + site.titulo) if title else (site.titulo + " — " + site.subtitulo) %}
-{%- set desc = (content | descripcion(resumen)) if ('<div class="texto">' in content) else site.descripcion %}
+{%- set desc = (content | descripcion(resumen)) if ('<div class="texto">' in content) else (descripcion or site.descripcion) %}
 {%- set img = imagen or (content | primeraImagen if esPost else "") or site.imagenRedes %}
 {%- set urlPag = page.url | absoluta(site.url) %}
 <title>{{ tituloPag }}</title>
@@ -24,9 +24,20 @@
 <meta property="article:section" content="{{ s }}">
 {%- endfor %}
 {%- endif %}
+{%- if esPost %}
+{%- set ficha = {
+  "@context": "https://schema.org", "@type": "BlogPosting", headline: title, description: desc,
+  datePublished: page.date | fechaCompleta, inLanguage: "es-AR", mainEntityOfPage: urlPag,
+  image: img | absoluta(site.url),
+  author: { "@type": "Person" if site.autor else "Organization", name: site.autor or site.titulo, url: site.url + "/sobre/" },
+  publisher: { "@type": "Organization", name: site.titulo, url: site.url }
+} %}
+<script type="application/ld+json">{{ ficha | dump | replace("<", "\\u003c") | safe }}</script>
+{%- endif %}
 <meta name="twitter:card" content="summary_large_image">
 <link rel="alternate" type="application/atom+xml" title="{{ site.titulo }} — {{ site.subtitulo }}" href="/feed.xml">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="theme-color" content="#960018">
 <script>
   // Preferencias guardadas (antes de pintar, para que no parpadee)
@@ -63,12 +74,14 @@
     <button type="button" class="menu-abrir" aria-expanded="false" aria-controls="cajon" aria-label="Abrir menú"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
     <a class="menu-marca" href="/" aria-label="{{ site.titulo }}, inicio">{{ site.titulo }}</a>
     <div class="menu-links">
-      <a href="/"{% if esInicio %} aria-current="page"{% endif %}>Inicio</a>
       {% for s in site.menu %}{% set u = "/seccion/" + (s | slugify) + "/" %}<a href="{{ u }}"{% if page.url == u %} aria-current="page"{% endif %}>{{ s }}</a>{% endfor %}
-      <a href="/apuntes/"{% if page.url == "/apuntes/" %} aria-current="page"{% endif %}>Apuntes Lit.</a>
-      <a href="/pasajes/"{% if page.url == "/pasajes/" %} aria-current="page"{% endif %}>Pasajes</a>
-      <a href="/series/"{% if page.url == "/series/" %} aria-current="page"{% endif %}>Series</a>
-      <a href="/archivo/"{% if page.url == "/archivo/" %} aria-current="page"{% endif %}>Archivo</a>
+      {% set enExplorar = false %}{% for x in explorar %}{% if page.url == x.url %}{% set enExplorar = true %}{% endif %}{% endfor %}
+      <div class="menu-mas">
+        <button type="button" class="menu-explorar{% if enExplorar %} actual{% endif %}" aria-expanded="false" aria-controls="explorar">Explorar <span aria-hidden="true">▾</span></button>
+        <ul id="explorar" hidden>
+          {% for x in explorar %}<li><a href="{{ x.url }}"{% if page.url == x.url %} aria-current="page"{% endif %}>{{ x.nombre }}</a></li>{% endfor %}
+        </ul>
+      </div>
       <a href="/sobre/"{% if page.url == "/sobre/" %} aria-current="page"{% endif %}>Sobre FAEN</a>
     </div>
     <div class="menu-acciones">
@@ -134,10 +147,7 @@
     </ul>
     <p class="cajon-rot">Más</p>
     <ul class="cajon-lista cajon-lista-chica">
-      <li><a href="/apuntes/">Apuntes Lit.</a></li>
-      <li><a href="/pasajes/">Pasajes</a></li>
-      <li><a href="/series/">Series</a></li>
-      <li><a href="/archivo/">Archivo</a></li>
+      {% for x in explorar %}<li><a href="{{ x.url }}">{{ x.nombre }}</a></li>{% endfor %}
       <li><a href="/azar/">Un texto al azar</a></li>
       {% if galeria.length %}<li><a href="/galeria/">Galería de viajes</a></li>{% endif %}
       <li><a href="/guardados/">Guardados</a></li>
@@ -153,7 +163,7 @@
 <section class="suscribite" aria-labelledby="suscribite-tit">
   <div class="suscribite-in">
     <h2 id="suscribite-tit">Recibí los textos nuevos por mail</h2>
-    <p>Un correo cada vez que hay algo nuevo en {{ site.titulo }}. Sin spam; te das de baja cuando quieras.</p>
+    <p>Un correo cada vez que hay algo nuevo en {{ site.titulo }}. Sin spam; te das de baja cuando quieras. <a href="/privacidad/">Qué hacemos con tu mail</a>.</p>
     <form class="suscribite-form" action="https://buttondown.com/api/emails/embed-subscribe/{{ site.newsletter.usuario }}" method="post" target="_blank">
       <label class="visual-oculto" for="sus-mail">Tu mail</label>
       <input id="sus-mail" type="email" name="email" placeholder="tu@mail.com" required autocomplete="email">
@@ -166,7 +176,7 @@
 <footer class="pie">
   <a class="marca-pie" href="/">{{ site.titulo }}</a>
   <p>{{ site.subtitulo }} · {{ "now" | fechaAnio }}</p>
-  <p class="pie-links">{% if site.instagram %}<a href="https://www.instagram.com/{{ site.instagram }}/" target="_blank" rel="noopener">Instagram @{{ site.instagram }}</a> · {% endif %}<a href="/archivo/">Archivo</a> · {% if galeria.length %}<a href="/galeria/">Galería</a> · {% endif %}<a href="/feed.xml">RSS</a> · <a href="/buscar/">Buscar</a> · <a href="/guardados/">Guardados</a></p>
+  <p class="pie-links">{% if site.instagram %}<a href="https://www.instagram.com/{{ site.instagram }}/" target="_blank" rel="noopener">Instagram @{{ site.instagram }}</a> · {% endif %}<a href="/archivo/">Archivo</a> · {% if galeria.length %}<a href="/galeria/">Galería</a> · {% endif %}<a href="/feed.xml">RSS</a> · <a href="/buscar/">Buscar</a> · <a href="/guardados/">Guardados</a> · <a href="/privacidad/">Privacidad</a></p>
 </footer>
 <script src="/faen.js" defer></script>
 {%- if scripts %}{% for js in scripts %}

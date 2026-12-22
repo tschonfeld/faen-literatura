@@ -1,0 +1,26 @@
+[
+  {
+    "nombre": "Recorridos",
+    "url": "/recorridos/"
+  },
+  {
+    "nombre": "Autores",
+    "url": "/autores/"
+  },
+  {
+    "nombre": "Series",
+    "url": "/series/"
+  },
+  {
+    "nombre": "Pasajes",
+    "url": "/pasajes/"
+  },
+  {
+    "nombre": "Apuntes Lit.",
+    "url": "/apuntes/"
+  },
+  {
+    "nombre": "Archivo",
+    "url": "/archivo/"
+  }
+]

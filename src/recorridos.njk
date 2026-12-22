@@ -1,0 +1,17 @@
+---
+layout: base.njk
+title: Recorridos
+permalink: /recorridos/
+descripcion: Recorridos de lectura por FAEN, para saber por dónde empezar.
+---
+<section class="bloque">
+  <h1 class="pag-tit">Recorridos</h1>
+  <p class="intro">Pocos textos, en orden, para empezar por algún lado.</p>
+  {% for r in recorridos %}{% set textos = r.textos | porRuta(collections.posts) %}{% if textos.length %}
+  <section class="recorrido revelar" id="{{ r.nombre | slugify }}">
+    <h2 class="bloque-tit">{{ r.nombre }}</h2>
+    {% if r.descripcion %}<p>{{ r.descripcion }}</p>{% endif %}
+    <ol>{% for p in textos %}<li><a href="{{ p.url }}">{{ p.data.title }}</a> <small>{{ p.templateContent | minutos }} min</small></li>{% endfor %}</ol>
+  </section>
+  {% endif %}{% endfor %}
+</section>

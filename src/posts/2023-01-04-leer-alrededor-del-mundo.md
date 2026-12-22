@@ -7,6 +7,7 @@ etiquetas:
   - "Apuntes"
   - "Comparatismo"
   - "Literatura Extranjera"
+resumen: "Leer un libro por país: una consigna, un viaje estático y una pregunta por la literatura mundial."
 ---
 
 Hace casi un año leí un artículo en el que se realizaba un *digest* de cierto proyecto que llevó a cabo una cuenta de Instagram. Lectura alrededor del mundo, o algo así. Era bastante *wannabe* por los títulos que se incluían, pero al final del día me pareció que pueden rescatarse dos cosas: la voluntad para leer un conjunto de libros por consigna, y la consigna en sí.

@@ -8,6 +8,9 @@ etiquetas:
   - "Literatura Norteamericana"
   - "Policial"
   - "USA"
+autores:
+  - "Dashiell Hammett"
+resumen: "«Creeping Siamese» (1926): un muerto con demasiadas pistas y un policial dinámico, de choque."
 ---
 
 El relato de hoy es «Creeping Siamese» (1926), de Dashiell Hammett.

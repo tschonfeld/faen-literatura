@@ -60,15 +60,30 @@ content:
         list: true
       - name: serie
         label: Serie (opcional)
-        description: "Para agrupar textos en una serie. Copiá el nombre exacto de una serie existente (por ejemplo «Erasmus: diario de viaje» o «ACT: antología de cuentos de terror») o escribí uno nuevo."
-        type: string
+        description: "Elegí una de la lista. Si es una serie nueva, creala primero en «Estilo de las series»."
+        type: reference
+        options:
+          collection: series
+          value: "{nombre}"
+          label: "{nombre}"
+          search: nombre
       - name: orden
         label: Número dentro de la serie (opcional)
         description: "1, 2, 3… Si lo dejás vacío, la serie se ordena por fecha."
         type: number
       - name: lugares
         label: Lugares para el mapa (opcional)
-        description: "Solo para crónicas. Escribí el lugar tal como figura en «Lugares del mapa» (por ejemplo Viena o El Chaltén). Si es un lugar nuevo, agregalo primero ahí."
+        description: "Solo para crónicas. Si es un lugar nuevo, agregalo primero en «Lugares del mapa»."
+        type: reference
+        options:
+          collection: lugares
+          value: "{nombre}"
+          label: "{nombre}"
+          search: nombre
+          multiple: true
+      - name: autores
+        label: Autores de los que habla (opcional)
+        description: "Nombre y apellido, siempre igual escrito (por ejemplo Samanta Schweblin). Arma la página «Autores»."
         type: string
         list: true
       - name: imagen
@@ -198,23 +213,50 @@ content:
         type: text
 
   - name: pasajes
-    label: Página «Pasajes»
+    label: Pasajes (citas)
     type: file
-    path: src/pasajes.md
+    path: src/_data/pasajes.json
+    list: true
     fields:
-      - name: layout
+      - name: texto
+        label: Cita (sin comillas)
+        type: text
+        required: true
+      - name: autor
+        label: Autor
         type: string
-        hidden: true
-        default: pagina.njk
-      - name: title
-        label: Título
+        required: true
+      - name: obra
+        label: Obra
         type: string
-      - name: permalink
+      - name: idioma
+        label: Idioma
+        type: select
+        default: es
+        options:
+          values: [es, en, fr, de, it, pt]
+
+  - name: recorridos
+    label: Recorridos de lectura
+    type: file
+    path: src/_data/recorridos.json
+    list: true
+    fields:
+      - name: nombre
+        label: Nombre
         type: string
-        hidden: true
-      - name: body
-        label: Texto
-        type: rich-text
+        required: true
+      - name: descripcion
+        label: Descripción (una oración)
+        type: text
+      - name: textos
+        label: Textos, en orden
+        type: reference
+        options:
+          collection: posts
+          label: "{title}"
+          search: title
+          multiple: true
 
   - name: configuracion
     label: Configuración del sitio
@@ -248,6 +290,10 @@ content:
         label: Literaturas de «Apuntes Lit.»
         type: string
         list: true
+      - name: autor
+        label: Firma (opcional)
+        description: "Tu nombre o seudónimo. Si lo completás, aparece en cada texto y se lo informa a Google."
+        type: string
       - name: claveCarto
         label: Clave de CARTO para el mapa (opcional)
         description: "Gratis para sitios no comerciales en carto.com/basemaps/apikey. Pegala tal cual: el mapa pasa al estilo claro y sobrio. Si queda vacía, usa el mapa de OpenStreetMap."

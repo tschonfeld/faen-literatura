@@ -1,5 +1,5 @@
 ---
-title: "ACT I - Lope de Vega"
+title: "ACT I: «La posada de mal hospedaje», de Lope de Vega"
 date: 2026-01-19T04:26:02
 secciones:
   - "Horror & Weird"
@@ -11,6 +11,9 @@ etiquetas:
   - "Terror"
 serie: "ACT: antología de cuentos de terror"
 orden: 1
+autores:
+  - "Lope de Vega"
+resumen: "Un clérigo pasa la noche en una posada habitada por espíritus, en el tono barroco del Siglo de Oro."
 ---
 
 "La posada de mal hospedaje"
@@ -21,6 +24,6 @@ Una posada en la que el protagonista, Pánfilo, clérigo, se hospeda para pasar 
 
 ---
 
-"Apenas había revuelto en su fantasía la confusión de historias que en la quietud del cuerpo repite el alma, cuando la imagen de la muerte que Ilaman sueño ocupó sus sentidos con la fuerza que suele tener sobre cansados caminantes” (19).
+"Apenas había revuelto en su fantasía la confusión de historias que en la quietud del cuerpo repite el alma, cuando la imagen de la muerte que llaman sueño ocupó sus sentidos con la fuerza que suele tener sobre cansados caminantes” (19).
 
 “Muchos que ignoran la calidad de los espíritus, su naturaleza y condiciones, tendrán esta historia mía por fábula” (21).

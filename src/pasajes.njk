@@ -1,0 +1,17 @@
+---
+layout: base.njk
+title: Pasajes
+permalink: /pasajes/
+descripcion: Citas de libros elegidas por FAEN, para leer y compartir.
+scripts: ["/js/cita.js"]
+---
+<section class="bloque">
+  <h1 class="pag-tit">Pasajes</h1>
+  {% for c in pasajes %}{% set ancla = (c.autor + " " + c.obra) | slugify %}
+  <figure class="pasaje revelar" id="{{ ancla }}" data-titulo="{{ c.autor }}{% if c.obra %}, {{ c.obra }}{% endif %}" data-url="{{ site.url }}/pasajes/#{{ ancla }}">
+    <blockquote lang="{{ c.idioma or 'es' }}">{{ c.texto }}</blockquote>
+    <figcaption><strong>{{ c.autor }}</strong>{% if c.obra %}<cite>{{ c.obra }}</cite>{% endif %}</figcaption>
+    <button type="button" class="pasaje-compartir boton boton-claro" hidden>Compartir como imagen</button>
+  </figure>
+  {% endfor %}
+</section>

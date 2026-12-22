@@ -6,6 +6,9 @@ secciones:
 etiquetas:
   - "Literatura Argentina"
   - "XXI"
+autores:
+  - "Tomás Downey"
+resumen: "Sobre Acá el tiempo es otra cosa (2014), de Tomás Downey: lo insólito que golpea, desestabiliza y ahoga."
 ---
 
 Sobre *Acá el tiempo es otra cosa* (2014) de Tomás Downey

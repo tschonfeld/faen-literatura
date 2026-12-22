@@ -8,6 +8,9 @@ etiquetas:
   - "Bierce"
   - "Guerra"
   - "Literatura Norteamericana"
+autores:
+  - "Ambrose Bierce"
+resumen: "«A Resumed Identity»: sombras acústicas, un batallón silencioso y el trauma de la guerra."
 ---
 
 Ya sea en sus cuentos de terror, ya en sus narrativas bélicas, Ambrose Bierce decanta desde su técnica, con precisión, los embates de la oscuridad de la naturaleza humana. Las tramas argumentales breves, la economía verbal como vehículo narrativo, la eficiencia de las imágenes; todo se pone en juego en la extensión de su obra.

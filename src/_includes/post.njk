@@ -14,7 +14,7 @@ scripts: ["/js/cita.js"]
   <header class="nota-cab">
     {% if secciones %}<p class="etiquetas">{% for s in secciones %}<a href="/seccion/{{ s | slugify }}/">{{ s }}</a>{% endfor %}</p>{% endif %}
     <h1 style="view-transition-name:t-{{ page.fileSlug | slugify }}">{{ title }}</h1>
-    <p class="fecha"><time datetime="{{ page.date | fechaISO }}">{{ page.date | fecha }}</time> · {{ content | minutos }} min de lectura</p>
+    <p class="fecha">{% if site.autor %}Por {{ site.autor }} · {% endif %}<time datetime="{{ page.date | fechaISO }}">{{ page.date | fecha }}</time> · {{ content | minutos }} min de lectura</p>
     {% if laSerie %}<p class="serie-cab">Serie <a href="/serie/{{ laSerie.slug }}/">{{ laSerie.nombre }}</a>{% if orden %} · parte {{ orden }} de {{ laSerie.posts.length }}{% endif %}</p>{% endif %}
     <div class="acciones" role="group" aria-label="Acciones">
       <button type="button" class="guardar" data-url="{{ page.url }}" data-titulo="{{ title }}" data-fecha="{{ page.date | fecha }}" data-secciones="{{ secciones | join(' · ') if secciones else '' }}" aria-pressed="false" hidden><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>Guardar</span></button>
@@ -26,6 +26,7 @@ scripts: ["/js/cita.js"]
   <div class="texto">
     {{ content | safe }}
   <!--fin-texto--></div>
+  {% if autores %}<p class="nota-etiquetas"><span class="rotulo">Autores</span>{% for a in autores %}<a href="/autores/#{{ a | slugify }}">{{ a }}</a>{% endfor %}</p>{% endif %}
   {% if etiquetas %}<p class="nota-etiquetas"><span class="rotulo">Etiquetas</span>{% for e in etiquetas %}<a href="/archivo/?etiqueta={{ e | urlencode }}">{{ e }}</a>{% endfor %}</p>{% endif %}
   <p class="tip-cita">Tip: seleccioná una frase del texto para compartirla como imagen.</p>
 </article>

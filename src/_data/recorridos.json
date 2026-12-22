@@ -1,0 +1,44 @@
+[
+  {
+    "nombre": "Empezá por el terror",
+    "descripcion": "Del temor a lo desconocido al vampiro, pasando por la criatura de Frankenstein y Samanta Schweblin.",
+    "textos": [
+      "src/posts/2024-11-14-ceder-ante-temores-desconocidos.md",
+      "src/posts/2024-01-24-el-monstruo-y-su-conciencia.md",
+      "src/posts/2026-03-06-act-v-el-vampiro.md",
+      "src/posts/2025-09-19-eliptica-schweblin.md"
+    ]
+  },
+  {
+    "nombre": "Europa en cinco paradas",
+    "descripcion": "Una versión corta del diario de Erasmus: la llegada, las ciudades y lo que deja el viaje.",
+    "textos": [
+      "src/posts/2024-11-13-30-de-septiembre-zagreb.md",
+      "src/posts/2024-11-13-15-de-octubre-viena.md",
+      "src/posts/2025-01-11-9-y-10-de-diciembre-innsbruck-hallstatt-y-salzburg.md",
+      "src/posts/2025-01-16-19-y-20-de-diciembre-praga.md",
+      "src/posts/2025-02-08-el-viaje-y-la-belleza.md"
+    ]
+  },
+  {
+    "nombre": "Norteamérica, relato a relato",
+    "descripcion": "Cuentos, una novela y poesía de Estados Unidos, con Library of America como puerta de entrada.",
+    "textos": [
+      "src/posts/2026-12-21-library-of-america-introduccion.md",
+      "src/posts/2023-02-23-loa-15-05-22-o-henry.md",
+      "src/posts/2023-02-28-loa-22-05-22-dashiell-hammett.md",
+      "src/posts/2025-08-26-loa-agosto-2025-ambrose-bierce.md",
+      "src/posts/2024-11-11-saldra-tambien-el-sol.md",
+      "src/posts/2026-02-19-el-mundo-despoblado-de-estrellas-de-sara-teasdale.md"
+    ]
+  },
+  {
+    "nombre": "Lo nacional y lo ajeno",
+    "descripcion": "Leer otras literaturas para pensar la propia: el mundo como consigna y Japón como coordenada.",
+    "textos": [
+      "src/posts/2023-01-04-leer-alrededor-del-mundo.md",
+      "src/posts/2025-10-05-veredas-de-lo-nacional-coordenada-japon-i.md",
+      "src/posts/2026-01-07-la-posibilidad-de-algun-estimulo.md"
+    ]
+  }
+]

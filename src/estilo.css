@@ -627,3 +627,48 @@ main{min-height:55vh}
 .rota{max-width:var(--ancho-listas);margin:8px 0 28px}
 .rota-enlaces{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 18px;margin:0}
 .anios{top:52px}
+
+/* ============ Menú «Explorar» ============ */
+.menu-mas{position:relative}
+.menu-explorar{background:none;border:0;border-bottom:2px solid transparent;color:inherit;font:inherit;font-size:15px;padding:13px 0 11px;cursor:pointer;white-space:nowrap}
+.menu-explorar:hover,.menu-explorar.actual,.menu-explorar[aria-expanded="true"]{color:var(--carmin)}
+.menu-explorar.actual{border-bottom-color:var(--carmin)}
+#explorar{position:absolute;left:-18px;top:100%;margin:0;padding:6px 0;list-style:none;min-width:190px;background:var(--crema);border:1px solid var(--tinta);box-shadow:var(--sombra);z-index:30}
+#explorar a{display:block;padding:10px 18px;border:0}
+#explorar a:hover{background:var(--crema-2)}
+
+/* ============ Portada sin foto: tapa de la serie o cita ============ */
+.dest-tapa{display:block;text-decoration:none;max-width:300px;width:100%;justify-self:center}
+.dest-cita{margin:0;padding:28px clamp(20px,3vw,36px);background:var(--banda);color:#f5eee1}
+.dest-cita p{margin:0;font:400 clamp(24px,3vw,34px)/1.25 var(--titulo);text-wrap:balance}
+.dest-cita p::before{content:"“"}
+.dest-cita p::after{content:"”"}
+@media(max-width:760px){.dest-tapa{display:none}}
+
+/* ============ Cita del día y Pasajes ============ */
+.cita-dia{max-width:var(--ancho-lectura);margin:0 auto;padding:18px 0 8px;text-align:center}
+.cita-dia blockquote{margin:0 0 14px}
+.cita-dia blockquote p{font:italic 400 clamp(19px,2.4vw,23px)/1.5 var(--serif);margin:0 0 10px}
+.cita-dia footer,.pasaje figcaption{color:var(--gris);font-size:15px}
+.pasaje{margin:0;padding:34px 0;border-bottom:1px solid var(--filete);scroll-margin-top:70px}
+.pasaje blockquote{margin:0 0 16px;padding:0 0 0 22px;border-left:4px solid var(--carmin);font:400 clamp(20px,2.6vw,25px)/1.5 var(--serif)}
+.pasaje figcaption{margin:0 0 16px}
+.pasaje figcaption strong{color:var(--tinta)}
+.pasaje cite{display:block}
+
+/* ============ Autores y Recorridos ============ */
+.autores,.autores ul{list-style:none;margin:0;padding:0}
+.autores{columns:2 320px;column-gap:48px}
+.autores > li{break-inside:avoid;padding:14px 0 16px;border-bottom:1px solid var(--filete);scroll-margin-top:70px}
+.autores > li:target h2{color:var(--carmin)}
+.autores h2{font:400 25px/1.15 var(--titulo);margin:0 0 4px}
+.autores ul a{display:block;padding:5px 0;font-size:16px;color:var(--gris)}
+.autores ul a:hover{color:var(--carmin)}
+.recorrido{margin:0 0 38px;max-width:var(--ancho-lectura);scroll-margin-top:70px}
+.recorrido > p{color:var(--gris);margin:0 0 8px}
+.recorrido ol{margin:0;padding:0 0 0 26px}
+.recorrido li{padding:9px 0;border-bottom:1px solid var(--filete)}
+.recorrido li::marker{color:var(--carmin);font-family:var(--titulo)}
+.recorrido small{color:var(--gris);white-space:nowrap}
+.suscribite p a{color:var(--carmin)}
+@media(max-width:1500px){.menu-explorar{font-size:14px}}

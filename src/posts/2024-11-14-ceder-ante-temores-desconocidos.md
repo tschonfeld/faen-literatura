@@ -5,9 +5,12 @@ secciones:
   - "Ensayo"
   - "Horror & Weird"
   - "Literatura Inglesa"
+autores:
+  - "William Shakespeare"
+resumen: "Shakespeare, el terror y la idea de ceder ante lo que la razón no alcanza a comprender."
 ---
 
-![](/imagenes/2024-11-image.png)
+![Cita en inglés de Shakespeare, All’s Well That Ends Well: «They say miracles are past; and we have our philosophical persons, to make modern and familiar, things supernatural and causeless…»](/imagenes/2024-11-image.png)
 > Se dice que los milagros son cosas del pasado. Nuestros filósofos convierten en acontecimientos comunes y corrientes aquellos fenómenos sobrenaturales e incomprensibles. De aquí proviene la banalización de los terrores; nos guarnecemos en la aparente razón, cuando deberíamos ceder ante temores desconocidos.
 
 Crecés y conocés a oídos el nombre de William Shakespeare. Empezás a leer literatura barata, lo que encontrás entre los estantes, y tal vez te encuentres con algún librito suyo. Pero tal vez no. Quizás en tu adolescencia algún docente con dos dedos de frente te obligue a leer *Romeo y Julieta* o *Macbeth* o *Sueño de una noche de verano* y lo detestes por esa decisión. Si algunos planetas se alinean, continuarás con tus lecturas y escrituras cuando crezcas. O, peor, decidas estudiar literatura de manera formal. Entonces Shakespeare, invariablemente, aparecerá. No hay escape: la figura del isabelino es multifácetica.

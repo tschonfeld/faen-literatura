@@ -1,0 +1,15 @@
+---
+layout: base.njk
+title: Autores
+permalink: /autores/
+descripcion: Autores y autoras de los que se habla en FAEN, con los textos sobre cada uno.
+---
+<section class="bloque">
+  <h1 class="pag-tit">Autores <small>{{ collections.autores.length }} nombres</small></h1>
+  <ul class="autores">
+  {% for a in collections.autores %}
+    <li id="{{ a.slug }}"><h2>{{ a.nombre }}</h2>
+      <ul>{% for p in a.posts %}<li><a href="{{ p.url }}">{{ p.data.title }}</a></li>{% endfor %}</ul></li>
+  {% endfor %}
+  </ul>
+</section>

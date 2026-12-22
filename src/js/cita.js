@@ -3,8 +3,17 @@
 (function () {
   var nota = document.querySelector(".nota");
   var texto = nota && nota.querySelector(".texto");
-  if (!texto || !window.HTMLCanvasElement) return;
-  var titulo = nota.dataset.titulo, url = nota.dataset.url;
+  var pasajes = document.querySelectorAll(".pasaje"); // en /pasajes/, cada cita trae su botón
+  if ((!texto && !pasajes.length) || !window.HTMLCanvasElement) return;
+  var titulo = texto ? nota.dataset.titulo : "", url = texto ? nota.dataset.url : "";
+  pasajes.forEach(function (p) {
+    var b = p.querySelector(".pasaje-compartir");
+    b.hidden = false;
+    b.addEventListener("click", function () {
+      titulo = p.dataset.titulo; url = p.dataset.url;
+      abrir(p.querySelector("blockquote").textContent.replace(/\s+/g, " ").trim());
+    });
+  });
 
   var COL = { fondo: "#f8efe6", tinta: "#15110f", carmin: "#960018", gris: "#5b524b" };
   var FORMATOS = {
@@ -24,7 +33,7 @@
     var s = getSelection();
     if (!s || s.isCollapsed || !s.rangeCount) return null;
     var r = s.getRangeAt(0).cloneRange();
-    if (!texto.contains(r.commonAncestorContainer)) return null;
+    if (!texto || !texto.contains(r.commonAncestorContainer)) return null;
     // Completa palabras cortadas al principio o al final
     var letra = /[\wÀ-ÿ]/;
     if (r.startContainer.nodeType === 3)
@@ -63,6 +72,7 @@
   });
 
   function enlaceACita(t) {
+    if (!texto) return url;
     var palabras = t.split(" ");
     var frag = palabras.length > 8
       ? encodeURIComponent(palabras.slice(0, 4).join(" ")) + "," + encodeURIComponent(palabras.slice(-4).join(" "))

@@ -6,6 +6,7 @@ secciones:
 etiquetas:
   - "Literatura Norteamericana"
   - "USA"
+resumen: "Qué es Library of America y por qué FAEN comenta las entregas de su boletín semanal."
 ---
 
 > “A unique undertaking:
