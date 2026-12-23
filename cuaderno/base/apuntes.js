@@ -1,5 +1,6 @@
 // Pega una idea en el Doc de Apuntes de su año, en la pestaña del mes en que se anotó. Sin DOM.
 // `pedir(url, opciones)` agrega el permiso de Google y devuelve el JSON; si falla, tira un error con `status`.
+import { resumenDe } from "../cuaderno/outline.js";
 const API = "https://docs.googleapis.com/v1/documents/";
 const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
 const NUMEROS = ["uno", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve", "diez", "once", "doce"];
@@ -14,13 +15,17 @@ export const direccion = id => `https://docs.google.com/document/d/${id}/edit`;
 
 // Si `s` está en `todo` como renglones enteros: una palabra suelta que se repite no cuenta.
 const tiene = (todo, s) => `\n${todo}\n`.includes(`\n${s}\n`);
-// Lo que se pega: título, idea, texto y outline, sin repetir lo que ya está en otra parte.
-export function textoDe(t) {
+// Separa las partes del outline. Es texto y no un borde: un borde marca el final de la nota (ver pedidosActualizar).
+const CORTE = "—".repeat(12);
+// Lo que se pega: título, idea, texto y outline con su resumen, sin repetir lo que ya está en otra parte.
+// sinPunteo: sin las frases que puso la herramienta.
+export function textoDe(t, { sinPunteo = false } = {}) {
   let todo = "";
-  const sumar = (s, nombre = "") => { s = (s || "").replace(/\r\n?/g, "\n").trim(); if (s && !tiene(todo, s)) todo += (todo && "\n") + (nombre && nombre + ": ") + s; };
-  const o = t.outline, cuerpo = t.cuerpo || "";
+  const sumar = (s, nombre = "", corte = "") => { s = (s || "").replace(/\r\n?/g, "\n").trim(); if (s && !tiene(todo, s)) todo += (todo && "\n" + corte) + (nombre && nombre + ": ") + s; };
+  const o = t.outline, parte = CORTE + "\n", resumen = o ? resumenDe(o) : "", cuerpo = t.cuerpo || "";
   sumar(t.titulo); if (!tiene(cuerpo, (t.nota || "").trim())) sumar(t.nota); sumar(cuerpo);
-  sumar(o?.central); for (const p of o?.partes || []) sumar(p.apunte, p.titulo.trim());
+  sumar(resumen, "Resumen", parte); if (!resumen.includes(o?.central?.trim())) sumar(o?.central, "", parte);
+  for (const p of o?.partes || []) if (!sinPunteo || !p.sugerido) sumar(p.apunte, p.titulo.trim(), parte);
   return todo;
 }
 // Lo que se pegaba antes de que existiera `apuntesTexto`.
@@ -100,14 +105,33 @@ export function pedidosActualizar(tab, id, viejo, nuevo) {
   ];
 }
 
+// Para una nota que la persona cambió a mano: suma al final lo que falta y no toca lo demás. Devuelve null si la nota ya no está.
+export function pedidosSumar(tab, id, nuevo) {
+  const tabId = tab.tabProperties.tabId, r = tab.documentTab.namedRanges?.[marca(id)]?.namedRanges?.[0]?.ranges?.[0]; if (!r) return null;
+  const P = tab.documentTab.body.content.filter(x => x.paragraph), i = P.findIndex(p => p.endIndex > r.startIndex), f = P.findIndex((p, k) => k >= i && esRaya(p));
+  // Hasta la raya que cierra la nota; si la sacaron, hasta donde llegaba lo pegado.
+  let u = f > i ? f - 1 : P.findIndex(p => p.endIndex >= r.endIndex); if (i < 0 || u < i) return null;
+  while (u > i && !contenido(P[u]).trim()) u--;
+  const hay = P.slice(i, u + 1).map(contenido).join("").replace(/\v/g, "\n");
+  const falta = nuevo.split(`\n${CORTE}\n`).map(b => b.split("\n").filter(s => s.trim() && !tiene(hay, s)).join("\n")).filter(Boolean).join(`\n${CORTE}\n`);
+  if (!falta) return [];
+  const a = P[u].endIndex - 1, texto = `\n${CORTE}\n${falta}`;
+  return [
+    { insertText: { location: { index: a, tabId }, text: texto } },
+    { updateTextStyle: { range: { startIndex: a + 1, endIndex: a + texto.length, tabId }, textStyle: {}, fields: SIN_FORMATO } },
+    ...conEnlaces(texto, a, tabId),
+  ];
+}
+
 // Pega la idea o, si `viejo` dice qué se había pegado, la actualiza. Devuelve la dirección de su pestaña, o null si no se tocó.
-export async function pegar(t, docId, pedir, viejo) {
+// Con `insistir`, porque la persona lo pidió, una nota cambiada a mano recibe lo que falta, y una borrada se vuelve a pegar.
+export async function pegar(t, docId, pedir, viejo, insistir = false) {
   for (let intento = 0; ; intento++) {
     const doc = await pedir(`${API}${docId}?includeTabsContent=true&fields=${encodeURIComponent(CAMPOS)}`), tab = pestanaDelMes(doc, t.creado);
     if (!tab) throw Object.assign(new Error("Sin pestaña del mes"), { mostrar: `No encontré la pestaña de ${MESES[new Date(t.creado).getMonth()]} en tu Doc de Apuntes.` });
     const enlace = `${direccion(docId)}?tab=${tab.tabProperties.tabId}`;
     if (viejo === undefined && yaPegada(tab, t.id)) return enlace;
-    const requests = viejo === undefined ? pedidosPegar(tab, t.id, textoDe(t)) : pedidosActualizar(tab, t.id, viejo, textoDe(t));
+    const nuevo = textoDe(t), requests = viejo === undefined ? pedidosPegar(tab, t.id, nuevo) : pedidosActualizar(tab, t.id, viejo, nuevo) || insistir && (pedidosSumar(tab, t.id, textoDe(t, { sinPunteo: true })) || pedidosPegar(tab, t.id, nuevo)) || null;
     if (!requests?.length) return requests && enlace;
     try {
       await pedir(`${API}${docId}:batchUpdate`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ requests, writeControl: { requiredRevisionId: doc.revisionId } }) });
@@ -128,7 +152,7 @@ export function crearApuntes({ almacen, docs, pedir, listo, conectar, avisar, au
   const cola = () => { try { return JSON.parse(ls.getItem(COLA)) || []; } catch { return []; } };
   const sacar = id => ls.setItem(COLA, JSON.stringify(cola().filter(x => x !== id)));
   const encolar = id => ls.setItem(COLA, JSON.stringify([...new Set([...cola(), id])]));
-  const una = async t => { const enlace = await pegar(t, docDe(t, docs()), pedir); almacen.cambiar(t.id, { apuntes: enlace, apuntesTexto: textoDe(t) }); return enlace; };
+  const una = async t => { const enlace = await pegar(t, docDe(t, docs()), pedir, t.apuntes ? pegadoDe(t) : undefined, true); almacen.cambiar(t.id, { apuntes: enlace, apuntesTexto: textoDe(t) }); return enlace; };
   let enCurso = false, reloj;
   // Las que siguieron creciendo después de pegarse. Un texto listo o publicado ya no cambia en Apuntes.
   const dejadas = new Map();
@@ -158,6 +182,8 @@ export function crearApuntes({ almacen, docs, pedir, listo, conectar, avisar, au
   if (auto) almacen.suscribir?.(() => { clearTimeout(reloj); reloj = setTimeout(vaciar, espera); reloj?.unref?.(); });
   return {
     auto,
+    tieneDoc: t => !!docDe(t, docs()),
+    alDia: t => !!t.apuntes && textoDe(t) === pegadoDe(t),
     puede: t => !!docDe(t, docs()) && !!textoDe(t),
     // Al guardar una idea nueva.
     guardada(t) { if (!auto || !docDe(t, docs())) return; encolar(t.id); return vaciar(); },
@@ -165,7 +191,7 @@ export function crearApuntes({ almacen, docs, pedir, listo, conectar, avisar, au
     async pegar(id) {
       // Pedir el permiso puede salir de la página: la idea queda en la cola y se pega a la vuelta.
       if (!await listo()) { encolar(id); await conectar(); return vaciar(); }
-      try { const enlace = await una(almacen.obtener(id)); avisar("Pegada en Apuntes.", { texto: "Abrir", hacer: () => open(enlace, "_blank", "noopener") }); }
+      try { const enlace = await una(almacen.obtener(id)); avisar("Listo: está en Apuntes.", { texto: "Abrir", hacer: () => open(enlace, "_blank", "noopener") }); }
       catch (e) { console.warn(e); avisar(e.mostrar || "No se pudo pegar en Apuntes. La idea sigue acá."); }
     },
   };
