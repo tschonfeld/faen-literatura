@@ -37,7 +37,7 @@
 .con-panel:focus{outline:0}
 .con-vacio{padding:40px 12px;font:18px/1.5 var(--con-s)}
 
-.con-panel{background:var(--con-papel);padding:14px 16px;display:grid;gap:11px;align-content:start;overflow:auto;max-height:56cqh}
+.con-panel{background:var(--con-papel);overflow-wrap:anywhere;padding:14px 16px;display:grid;gap:11px;align-content:start;overflow:auto;max-height:56cqh}
 .con-nota,.con-cuerpo{display:contents}
 .con-panel[data-modo=nada]{grid-template-columns:1fr auto;align-items:center}
 .con-panel[data-modo=nada] .con-aviso{grid-column:1/-1}
