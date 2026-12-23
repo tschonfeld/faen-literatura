@@ -191,6 +191,8 @@ export function crearApuntes({ almacen, docs, pedir, listo, conectar, avisar, au
         if (t && !t.apuntes && docDe(t, docs())) try { await una(t); } catch (e) { if (e.mostrar) avisar(e.mostrar); else { seguir(e); continue; } }
         sacar(id);
       }
+      // Otro dispositivo pudo haber actualizado la nota: primero se trae lo que anotó.
+      if (cambiadas().length) await almacen.sincronizar?.();
       for (const t of cambiadas()) {
         const texto = textoDe(t);
         try {

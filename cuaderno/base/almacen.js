@@ -62,15 +62,17 @@ export function crearAlmacen({ local, fotos, espera = 1500 }) {
       if (!x || x.tipo !== "texto" || x.modificado === y.modificado) continue;
       if (x.v && y.v && !x.borrado && !y.borrado) {
         // Una anotación (ver `anotar`) no es una edición: gana el contenido más completo y se conserva el vínculo con Apuntes.
-        const [nuevo, viejo] = x.modificado > y.modificado ? [x, y] : [y, x], ambos = incluye(nuevo, viejo), contenido = ambos || !incluye(viejo, nuevo) ? nuevo : viejo, con = nuevo.apuntes ? nuevo : viejo;
-        if (contenido !== nuevo || con.apuntes && !nuevo.apuntes) fusiones.push({ ...contenido, apuntes: con.apuntes, apuntesTexto: con.apuntesTexto, modificado: new Date(Date.parse(nuevo.modificado) + 1).toISOString() });
+        const [nuevo, viejo] = x.modificado > y.modificado ? [x, y] : [y, x], ambos = incluye(nuevo, viejo), contenido = ambos || !incluye(viejo, nuevo) ? nuevo : viejo;
+        // De lo pegado vale lo último que se anotó, gane el texto que gane.
+        const con = (viejo.apuntesFecha || "") > (nuevo.apuntesFecha || "") || !nuevo.apuntes ? viejo : nuevo;
+        if (contenido !== nuevo || con !== nuevo && con.apuntes) fusiones.push({ ...contenido, apuntes: con.apuntes, apuntesTexto: con.apuntesTexto, apuntesFecha: con.apuntesFecha, modificado: new Date(Date.parse(nuevo.modificado) + 1).toISOString() });
       }
       if (x.v && y.v) { if (incluye(x, y) || incluye(y, x)) continue; }
       // Textos de antes de que existiera `v`.
       else if (!pendientes.has(x.id) || y.modificado <= (base.get(y.id) || "") || enVuelo.get(y.id) === y.modificado) continue;
       const pierde = x.modificado > y.modificado ? y : x;
       if (pierde.borrado || mismoContenido(x, y)) continue;
-      const { id, tipo, creado, modificado, doc, post, url, apuntes, apuntesTexto, ...resto } = pierde;
+      const { id, tipo, creado, modificado, doc, post, url, apuntes, apuntesTexto, apuntesFecha, ...resto } = pierde;
       // Los dos dispositivos pueden notar el cruce: con el mismo id y la misma fecha, queda una sola copia.
       copias.push({ ...crearTexto(resto), titulo: nombre(pierde) + " (otra versión)", id: `${id}-${Date.parse(modificado)}`, creado, modificado });
     }
@@ -138,7 +140,7 @@ export function crearAlmacen({ local, fotos, espera = 1500 }) {
     // Si la última edición se hizo en este dispositivo.
     propio: id => { const x = items.get(id); return !!x?.v && Object.values(x.v).every(m => m <= (x.v[base.get(DISP)] || "")); },
     // Lo que apunta la herramienta (dónde se pegó, qué se pegó) viaja a los otros dispositivos sin contar como una edición.
-    anotar: (id, parche) => { const x = items.get(id); return x && !x.borrado ? guardar(null, cambiarItem(x, parche)) : null; },
+    anotar: (id, parche) => { const x = items.get(id); return x && !x.borrado ? guardar(null, cambiarItem(x, { ...parche, apuntesFecha: new Date().toISOString() })) : null; },
     crear: datos => guardar(crearTexto(datos)),
     cambiar: (id, parche) => { const x = items.get(id); return x && !x.borrado ? guardar(cambiarItem(x, parche)) : null; },
     // Borra el texto y sus conexiones. Devuelve una función para deshacer.
