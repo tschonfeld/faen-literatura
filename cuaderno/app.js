@@ -5,6 +5,7 @@ import { crearADocs } from "./base/docs.js";
 import { crearApuntes, desdeEnlace, direccion } from "./base/apuntes.js";
 import { crearGoogle } from "./sitio/google.js";
 import * as cuaderno from "./cuaderno/cuaderno.js";
+import { pasarADoc } from "./cuaderno/pasar.js";
 import * as constelacion from "./constelacion/constelacion.js";
 
 const $ = s => document.querySelector(s);
@@ -28,7 +29,7 @@ function mostrar() {
   const h = location.hash.slice(1), m = h.match(/^(texto|desarrollar|outline)-(.+)$/), sec = h === "constelacion" ? h : "cuaderno", v = $("#vista");
   desmontar(); v.onclick = v.oninput = v.onchange = null; v.replaceChildren(); v.scrollTop = 0;
   $("#secciones").innerHTML = SECCIONES.map(([k, n]) => `<a href="#${k}"${k === sec ? ' aria-current="page"' : ""}>${n}</a>`).join("");
-  desmontar = sec === "constelacion" ? constelacion.montar(v, almacen, { abrir }) : cuaderno.montar(v, almacen, { abrir, avisar, ia: p => ia ? ia(p) : Promise.reject(new Error("sin IA")), ruta: m ? [m[1], m[2]] : ["lista"], aDocs, apuntes });
+  desmontar = sec === "constelacion" ? constelacion.montar(v, almacen, { abrir }) : cuaderno.montar(v, almacen, { abrir, avisar, ia: p => ia ? ia(p) : Promise.reject(new Error("sin IA")), ruta: m ? [m[1], m[2]] : ["lista"], aDocs, apuntes, conIa: !!ia });
 }
 
 const ESTADO = { local: ["Solo acá", "Lo que escribís queda guardado en este dispositivo, sin copia en otro lado."], guardando: ["Guardando…", "Está guardado acá y se está copiando para tus otros dispositivos."], "al-dia": ["Guardado", "Todo está guardado y disponible en tus otros dispositivos."], "sin-conexion": ["Sin conexión", "Está guardado acá. Se copia a tus otros dispositivos cuando vuelva la conexión."], "sin-espacio": ["No se guardó", "Este navegador no deja guardar. Copiá todo antes de cerrar."] };
@@ -64,6 +65,7 @@ function ofrecerApuntes() {
   $("#apuntes-si").onclick = () => { localStorage.setItem(DOCS, JSON.stringify({ ...leerDocs(), ...docs })); $("#apuntes").close(); if (deGoogle.google.conDocs()) { avisar("Listo."); mostrar(); } else deGoogle.google.conectarDocs(); };
   $("#apuntes").showModal();
 }
+if (deGoogle) aDocs.usarGoogle(deGoogle.google);
 $("#apuntes-no").onclick = () => $("#apuntes").close();
 ofrecerApuntes();
 addEventListener("hashchange", () => { ofrecerApuntes(); mostrar(); }); mostrar();
@@ -86,6 +88,8 @@ if (globalThis.claude?.use) {
   google = deGoogle.google;
   if (deGoogle.vuelta === "error") avisar("Google no dio el permiso. Tus textos siguen guardados acá.");
   if (deGoogle.vuelta === "ok") avisar("Conectado con tu Drive.");
+  const porCrear = deGoogle.vuelta && aDocs.retomar();
+  if (porCrear) { avisar("Creando el Google Doc…"); pasarADoc({ almacen, aDocs, avisar, ...porCrear }); }
   if (google.conectado() && google.vigente()) almacen.usarRemoto(google.remoto()).then(() => apuntes.vaciar()).then(() => google.averiguarCorreo()).then(pintarEstado);
   else setTimeout(renovar, compartido ? 3000 : 0);
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { renovar(); apuntes.vaciar(); } });

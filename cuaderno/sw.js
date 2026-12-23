@@ -1,6 +1,6 @@
 // Primero la red, para no quedarse con una versión vieja; sin conexión, lo guardado.
-const C = "faen-8";
-const BASE = ["./", "app.js", "estilo.css", "manifest.webmanifest", "base/almacen.js", "base/modelo.js", "base/fotos.js", "base/docs.js", "base/apuntes.js", "base/remoto_claude.js", "base/remoto_drive.js", "sitio/google.js", "iconos/192.png", "cuaderno/cuaderno.js", "cuaderno/cuaderno.css", "cuaderno/preguntas.js", "cuaderno/borrador.js", "cuaderno/seguir.js", "cuaderno/outline.js", "cuaderno/outline_vista.js", "cuaderno/outline.css", "constelacion/constelacion.js", "constelacion/constelacion.css", "constelacion/cruces.js"];
+const C = "faen-9";
+const BASE = ["./", "app.js", "estilo.css", "manifest.webmanifest", "base/almacen.js", "base/modelo.js", "base/fotos.js", "base/docs.js", "base/doc_nuevo.js", "base/apuntes.js", "base/remoto_claude.js", "base/remoto_drive.js", "sitio/google.js", "iconos/192.png", "cuaderno/cuaderno.js", "cuaderno/cuaderno.css", "cuaderno/preguntas.js", "cuaderno/borrador.js", "cuaderno/seguir.js", "cuaderno/outline.js", "cuaderno/outline_vista.js", "cuaderno/outline.css", "cuaderno/pasar.js", "constelacion/constelacion.js", "constelacion/constelacion.css", "constelacion/cruces.js"];
 self.addEventListener("install", e => { self.skipWaiting(); e.waitUntil(caches.open(C).then(c => c.addAll(BASE))); });
 self.addEventListener("activate", e => e.waitUntil(caches.keys().then(L => Promise.all(L.filter(k => k !== C).map(k => caches.delete(k)))).then(() => clients.claim())));
 self.addEventListener("fetch", e => {

@@ -5,7 +5,7 @@
 .out-cuerpo{display:grid;gap:20px}.out-cuerpo:empty{display:none}
 .out-central span{font:19px/1.4 var(--s)}
 .cua-outline textarea{min-height:0;font:17px/1.55 var(--s);field-sizing:content}
-.out-partes{list-style:none;margin:0;padding:0;display:grid;gap:28px}.out-partes li{display:grid;gap:8px}
+.out-partes{list-style:none;margin:0;padding:0;display:grid;gap:28px}.out-partes li{display:grid;gap:8px;border-top:1px solid var(--soft);padding-top:20px}
 .out-partes input{border-radius:0;font:400 21px/1.2 var(--t);border-color:transparent;background:none;padding-left:0;text-overflow:ellipsis}
 .out-partes input:hover,.out-partes input:focus{border-bottom-color:var(--soft)}
 .out-pregunta{font:17px/1.45 var(--s);color:var(--soft);overflow-wrap:anywhere}
@@ -17,3 +17,4 @@
 .out-guia small{display:block;font:14px/1.45 var(--u);color:var(--soft)}.out-guia :checked+span{color:var(--soft);text-decoration:line-through}.out-guia :checked+span small{display:none}
 .out-idea{font:17px/1.45 var(--s);overflow-wrap:anywhere}
 .cua-guia .boton{border:1px solid currentColor;border-radius:6px;min-height:44px;padding:9px 16px;text-decoration:none;text-align:center;font:inherit}
+.out-resumen{background:var(--card);border-radius:10px;padding:18px;display:grid;gap:10px}.out-resumen h2{font-size:21px}.out-resumen p{font:17px/1.6 var(--s);overflow-wrap:anywhere}.out-resumen p.cua-chico{font:14px/1.45 var(--u)}

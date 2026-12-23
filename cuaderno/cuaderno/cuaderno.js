@@ -5,6 +5,7 @@ import { paraSeguir } from "./seguir.js";
 import { sugerencias } from "../constelacion/cruces.js";
 import { armar, sumar } from "./borrador.js";
 import { montarOutline, acompanar } from "./outline_vista.js";
+import { pasarADoc } from "./pasar.js";
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const ESTADO = { idea: "Idea", borrador: "Borrador", listo: "Listo para subir", publicado: "Publicado" };
@@ -33,11 +34,11 @@ async function leerFotos(archivos, almacen, avisar) {
   return L;
 }
 
-export function montar(raiz, almacen, { abrir, avisar, ia, ruta, aDocs, apuntes }) {
+export function montar(raiz, almacen, { abrir, avisar, ia, ruta, aDocs, apuntes, conIa }) {
   const [vista, id] = ruta;
   if (vista === "texto") return montarTexto(raiz, almacen, { avisar, ia, id, aDocs, apuntes });
   if (vista === "desarrollar") return montarDesarrollo(raiz, almacen, { abrir, avisar, ia, id });
-  if (vista === "outline") return almacen.obtener(id) ? montarOutline(raiz, almacen, { abrir, avisar, ia, id, aDocs }) : noEsta(raiz, almacen, id);
+  if (vista === "outline") return almacen.obtener(id) ? montarOutline(raiz, almacen, { abrir, avisar, ia, id, aDocs, conIa }) : noEsta(raiz, almacen, id);
   return montarLista(raiz, almacen, { avisar, apuntes });
 }
 
@@ -201,7 +202,7 @@ function montarTexto(raiz, almacen, { avisar, ia, id, aDocs, apuntes }) {
     unir(b) { const c = almacen.conectar(id, b.dataset.id, ""); avisar("Conectados.", { texto: "Deshacer", hacer: () => almacen.desconectar(c.id) }); },
     borrar() { const volver = almacen.borrar(id); location.hash = "cuaderno"; avisar("Texto borrado.", { texto: "Deshacer", hacer: volver }); },
     async apuntes(b) { b.disabled = true; await apuntes.pegar(id); b.disabled = false; },
-    async docs(b) { b.disabled = true; try { const t = almacen.obtener(id), r = await aDocs.pasar(t); if (r.enlace) almacen.cambiar(id, { doc: r.enlace }); avisar(r.aviso); } catch (e) { console.warn(e); avisar(e.mostrar || "No se pudo pasar a Google Docs. El texto sigue acá."); } b.disabled = false; },
+    async docs(b) { b.disabled = true; await pasarADoc({ almacen, aDocs, avisar, id }); b.disabled = false; },
   };
   raiz.onclick = e => { const b = e.target.closest("[data-h]"); if (b) hacer[b.dataset.h](b); };
   raiz.oninput = e => {
