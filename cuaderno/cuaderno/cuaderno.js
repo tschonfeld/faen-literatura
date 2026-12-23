@@ -38,7 +38,7 @@ export function montar(raiz, almacen, { abrir, avisar, ia, ruta, aDocs, apuntes,
   const [vista, id] = ruta;
   if (vista === "texto") return montarTexto(raiz, almacen, { avisar, ia, id, aDocs, apuntes });
   if (vista === "desarrollar") return montarDesarrollo(raiz, almacen, { abrir, avisar, ia, id });
-  if (vista === "outline") return almacen.obtener(id) ? montarOutline(raiz, almacen, { abrir, avisar, ia, id, aDocs, conIa }) : noEsta(raiz, almacen, id);
+  if (vista === "outline") return almacen.obtener(id) ? montarOutline(raiz, almacen, { abrir, avisar, ia, id, apuntes, conIa }) : noEsta(raiz, almacen, id);
   return montarLista(raiz, almacen, { avisar, apuntes });
 }
 
@@ -174,7 +174,7 @@ function montarTexto(raiz, almacen, { avisar, ia, id, aDocs, apuntes }) {
       $("#cua-sugeridas").innerHTML = S.length ? `<p class="cua-chico">Podría conectarse con</p>${S.map(({ texto: x, palabras: w }) => `<div class="cua-unido"><a href="#texto-${esc(x.id)}">${esc(nombre(x))}<small>Comparten: ${esc(w.slice(0, 3).join(", "))}</small></a><button data-h="unir" data-id="${esc(x.id)}" aria-label="Conectar con ${esc(nombre(x))}">Conectar</button></div>`).join("")}` : ""; }
     const cierra = $("[data-h=cerrarlo]"); if (cierra) cierra.hidden = p < LARGO;
     const ed = $("#cua-endoc"), enDoc = segura(t.doc) ? t.doc : ""; if (ed.dataset.v !== enDoc) { ed.dataset.v = enDoc; ed.hidden = !enDoc; ed.innerHTML = enDoc ? `Este texto ya está en Google Docs. Seguilo ahí: lo que cambies acá no pasa al Doc. <a href="${esc(enDoc)}" target="_blank" rel="noopener">Abrir el Doc</a>` : ""; }
-    const d = $("#cua-docs"), clave = t.doc + (t.cuerpo.trim() ? 1 : 0); if (d.dataset.v !== clave) { d.dataset.v = clave; d.innerHTML = segura(t.doc) ? `<a href="${esc(t.doc)}" target="_blank" rel="noopener">Abrir el Google Doc</a>` : `<button data-h="docs"${t.cuerpo.trim() ? "" : " disabled"}>${aDocs.directo() ? "Crear Google Doc" : "Copiar para Google Docs"}</button>`; }
+    const d = $("#cua-docs"), clave = t.doc + (t.cuerpo.trim() ? 1 : 0); if (d.dataset.v !== clave) { d.dataset.v = clave; d.innerHTML = segura(t.doc) ? `<a href="${esc(t.doc)}" target="_blank" rel="noopener">Abrir el Google Doc</a>` : `<button data-h="docs"${t.cuerpo.trim() ? "" : " disabled"}>${aDocs.directo() ? "Crear un Doc aparte, para publicar" : "Copiar para Google Docs"}</button>`; }
     const ap = $("#cua-apuntes"), k2 = segura(t.apuntes) ? t.apuntes : apuntes?.puede(t) ? "pegar" : ""; if (ap.dataset.v !== k2) { ap.dataset.v = k2; ap.innerHTML = segura(k2) ? `<a href="${esc(k2)}" target="_blank" rel="noopener">Ver en Apuntes</a>` : k2 ? '<button data-h="apuntes">Pegar en Apuntes</button>' : ""; }
   }
   function pintarTraba(pensando) {

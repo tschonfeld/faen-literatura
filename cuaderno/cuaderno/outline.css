@@ -18,3 +18,5 @@
 .out-idea{font:17px/1.45 var(--s);overflow-wrap:anywhere}
 .cua-guia .boton{border:1px solid currentColor;border-radius:6px;min-height:44px;padding:9px 16px;text-decoration:none;text-align:center;font:inherit}
 .out-resumen{background:var(--card);border-radius:10px;padding:18px;display:grid;gap:10px}.out-resumen h2{font-size:21px}.out-resumen p{font:17px/1.6 var(--s);overflow-wrap:anywhere}.out-resumen p.cua-chico{font:14px/1.45 var(--u)}
+.out-modo{display:grid;gap:8px}.out-modo p.cua-chico{margin-bottom:10px}
+.out-sugerido textarea{border-style:dashed;color:var(--soft)}
