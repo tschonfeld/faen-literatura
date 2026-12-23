@@ -156,7 +156,8 @@ export function crearApuntes({ almacen, docs, pedir, listo, conectar, avisar, au
   let enCurso = false, reloj;
   // Las que siguieron creciendo después de pegarse. Un texto listo o publicado ya no cambia en Apuntes.
   const dejadas = new Map();
-  const cambiadas = () => !auto ? [] : almacen.listar().filter(t => t.apuntes && ["idea", "borrador"].includes(t.estado) && docDe(t, docs()) && textoDe(t) && textoDe(t) !== pegadoDe(t) && dejadas.get(t.id) !== textoDe(t));
+  // La actualiza solo el dispositivo que la editó: si lo hicieran dos a la vez, el texto quedaría duplicado.
+  const cambiadas = () => !auto ? [] : almacen.listar().filter(t => t.apuntes && almacen.propio(t.id) && ["idea", "borrador"].includes(t.estado) && docDe(t, docs()) && textoDe(t) && textoDe(t) !== pegadoDe(t) && dejadas.get(t.id) !== textoDe(t));
 
   // La cola es de este dispositivo: lo que se anota sin conexión se pega cuando vuelve, y solo desde acá.
   async function vaciar() {
