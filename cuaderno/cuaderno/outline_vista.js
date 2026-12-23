@@ -30,7 +30,7 @@ export function montarOutline(raiz, almacen, { abrir, avisar, ia, id, apuntes, c
     const r = $(".out-resumen"), s = resumenDe(o), P = r.querySelector("p"), b = r.querySelector("button");
     P.textContent = s || "Respondé al menos dos partes y acá se arma solo."; P.classList.toggle("cua-chico", !s);
     if (b && !b.disabled) { b.hidden = !s || !!o.resumen && !resumenViejo(o); b.textContent = o.resumen ? "Cambiaste respuestas: rehacer con IA" : "Resumir con IA"; }
-    const ap = $("[data-o=apuntes]"); if (ap && !ap.dataset.ocupado) { const ya = apuntes.alDia(t); ap.disabled = ya || !conApuntes(o); ap.textContent = ya ? "El outline ya está en Apuntes" : "Pasar el outline a Apuntes"; }
+    const ap = $("[data-o=apuntes]"); if (ap && !ap.dataset.ocupado) { const ya = apuntes.alDia(t); ap.disabled = !conApuntes(o); ap.textContent = ya ? "Ya está en Apuntes. Volver a pasarlo" : "Pasar el outline a Apuntes"; }
     if (foco) $(foco)?.focus();
   }
   // Recién elegido el tipo, falta decir quién lo arma.

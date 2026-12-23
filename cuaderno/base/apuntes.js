@@ -49,6 +49,8 @@ const RAYA = { color: { color: { rgbColor: { red: .63, green: .63, blue: .63 } }
 const objeto = (p, k) => p.paragraph.elements.some(e => e[k]);
 const esRaya = p => objeto(p, "horizontalRule") || !!p.paragraph.paragraphStyle?.borderBottom?.width?.magnitude;
 const contenido = p => p.paragraph.elements.map(e => e.textRun?.content || "").join("");
+// Una imagen, una negrita o un resaltado los puso la persona.
+const aMano = p => p.paragraph.elements.some(e => !e.textRun || ["bold", "italic", "strikethrough", "backgroundColor"].some(k => e.textRun.textStyle?.[k]));
 const SIN_FORMATO = "bold,italic,underline,strikethrough,link,foregroundColor,backgroundColor";
 
 // Los enlaces quedan para tocar.
@@ -87,9 +89,8 @@ export function pedidosActualizar(tab, id, viejo, nuevo) {
   const tabId = tab.tabProperties.tabId, r = tab.documentTab.namedRanges?.[marca(id)]?.namedRanges?.[0]?.ranges?.[0]; if (!r) return null;
   const P = tab.documentTab.body.content.filter(x => x.paragraph), i = P.findIndex(p => p.endIndex > r.startIndex), f = P.findIndex((p, k) => k >= i && esRaya(p));
   const tramo = (a, b) => {
-    const L = P.filter(p => p.endIndex > a && p.startIndex < b), E = L.flatMap(p => p.paragraph.elements);
-    // Una imagen, una negrita o un resaltado los puso la persona.
-    if (!L.length || E.some(e => !e.textRun || ["bold", "italic", "strikethrough", "backgroundColor"].some(k => e.textRun.textStyle?.[k]))) return null;
+    const L = P.filter(p => p.endIndex > a && p.startIndex < b);
+    if (!L.length || L.some(aMano)) return null;
     return { a, b, texto: L.map(contenido).join("").slice(a - L[0].startIndex, b - L[0].startIndex) };
   };
   let nota = null;
@@ -108,20 +109,27 @@ export function pedidosActualizar(tab, id, viejo, nuevo) {
 }
 
 // Para una nota que la persona cambió a mano: suma al final lo que falta y no toca lo demás. Devuelve null si la nota ya no está.
-export function pedidosSumar(tab, id, nuevo) {
+export function pedidosSumar(tab, id, nuevo, viejo = "", completo = nuevo) {
   const tabId = tab.tabProperties.tabId, r = tab.documentTab.namedRanges?.[marca(id)]?.namedRanges?.[0]?.ranges?.[0]; if (!r) return null;
   const P = tab.documentTab.body.content.filter(x => x.paragraph), i = P.findIndex(p => p.endIndex > r.startIndex), f = P.findIndex((p, k) => k >= i && esRaya(p));
   // Hasta la raya que cierra la nota; si la sacaron, hasta donde llegaba lo pegado.
   let u = f > i ? f - 1 : P.findIndex(p => p.endIndex >= r.endIndex); if (i < 0 || u < i) return null;
   while (u > i && !contenido(P[u]).trim()) u--;
   const hay = P.slice(i, u + 1).map(contenido).join("").replace(/\v/g, "\n");
-  const falta = nuevo.split(`\n${CORTE}\n`).map(b => b.split("\n").filter(s => s.trim() && !tiene(hay, s)).join("\n")).filter(Boolean).join(`\n${CORTE}\n`);
-  if (!falta) return [];
+  const falta = nuevo.split(`\n${CORTE}\n`).map(b => b.split("\n").filter(s => s.trim() && !tiene(hay, s) && !tiene(viejo, s)).join("\n")).filter(Boolean).join(`\n${CORTE}\n`);
+  // Un renglón que pegó la herramienta, sigue igual y ya no va, como el punteo de una parte que se respondió. De abajo hacia arriba, para no correr los lugares.
+  const linea = k => contenido(P[k]).replace(/\n$/, ""), sobra = k => linea(k).trim() && linea(k) !== CORTE && tiene(viejo, linea(k)) && !tiene(completo, linea(k)) && !aMano(P[k]);
+  const sacar = P.map((_, k) => k).filter(k => k >= i && k <= u && P[k + 1] && sobra(k)).reverse().map(k => {
+    const conCorte = k > i && linea(k - 1) === CORTE && (k === u || linea(k + 1) === CORTE);
+    return { deleteContentRange: { range: { startIndex: P[conCorte ? k - 1 : k].startIndex, endIndex: P[k].endIndex, tabId } } };
+  });
+  if (!falta) return sacar;
   const a = P[u].endIndex - 1, texto = `\n${CORTE}\n${falta}`;
   return [
     { insertText: { location: { index: a, tabId }, text: texto } },
     { updateTextStyle: { range: { startIndex: a + 1, endIndex: a + texto.length, tabId }, textStyle: {}, fields: SIN_FORMATO } },
     ...conEnlaces(texto, a, tabId),
+    ...sacar,
   ];
 }
 
@@ -134,7 +142,8 @@ export async function pegar(t, docId, pedir, viejo, insistir = false) {
     if (!tab) throw Object.assign(new Error("Sin pestaña del mes"), { mostrar: `No encontré la pestaña de ${MESES[new Date(t.creado).getMonth()]} en tu Doc de Apuntes.` });
     const enlace = `${direccion(docId)}?tab=${tab.tabProperties.tabId}`;
     const nuevo = textoDe(t), primera = viejo === undefined || Array.isArray(viejo), ya = primera && yaPegada(tab, t.id);
-    const requests = ya ? pedidosActualizar(tab, t.id, viejo || [], nuevo) || pedidosSumar(tab, t.id, textoDe(t, { sinPunteo: true })) || [] : primera ? pedidosPegar(tab, t.id, nuevo) : pedidosActualizar(tab, t.id, viejo, nuevo) || insistir && (pedidosSumar(tab, t.id, textoDe(t, { sinPunteo: true })) || pedidosPegar(tab, t.id, nuevo)) || null;
+    const sumar = () => pedidosSumar(tab, t.id, textoDe(t, { sinPunteo: true }), [].concat(viejo || []).join("\n"), nuevo);
+    const requests = ya ? pedidosActualizar(tab, t.id, viejo || [], nuevo) || sumar() || [] : primera ? pedidosPegar(tab, t.id, nuevo) : pedidosActualizar(tab, t.id, viejo, nuevo) || insistir && (sumar() || pedidosPegar(tab, t.id, nuevo)) || null;
     if (!requests?.length) return requests && enlace;
     try {
       await pedir(`${API}${docId}:batchUpdate`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ requests, writeControl: { requiredRevisionId: doc.revisionId } }) });
@@ -205,7 +214,7 @@ export function crearApuntes({ almacen, docs, pedir, listo, conectar, avisar, au
       // Pedir el permiso puede salir de la página: la idea queda en la cola y se pega a la vuelta.
       if (!await listo()) { encolar(id); await conectar(); return vaciar(); }
       try { const enlace = await una(almacen.obtener(id)); avisar("Listo: está en Apuntes.", { texto: "Abrir", hacer: () => open(enlace, "_blank", "noopener") }); }
-      catch (e) { console.warn(e); avisar(e.mostrar || "No se pudo pegar en Apuntes. La idea sigue acá."); }
+      catch (e) { console.warn(e); if (!e.mostrar) encolar(id); avisar(e.mostrar || "No se pudo pegar en Apuntes. La idea sigue acá y se va a pegar cuando vuelva la conexión."); }
     },
   };
 }
