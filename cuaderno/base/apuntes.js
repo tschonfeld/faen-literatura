@@ -3,7 +3,7 @@
 const API = "https://docs.googleapis.com/v1/documents/";
 const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
 const NUMEROS = ["uno", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve", "diez", "once", "doce"];
-const CAMPOS = "revisionId,tabs(tabProperties(tabId,title),documentTab(namedRanges,body(content(startIndex,endIndex,paragraph(bullet,paragraphStyle(namedStyleType,borderBottom),elements(horizontalRule,inlineObjectElement,textRun(content)))))))";
+const CAMPOS = "revisionId,tabs(tabProperties(tabId,title),documentTab(namedRanges,body(content(startIndex,endIndex,paragraph(bullet,paragraphStyle(namedStyleType,borderBottom),elements(horizontalRule,inlineObjectElement,textRun(content,textStyle(bold,italic,strikethrough,backgroundColor))))))))";
 
 // Los Docs no van en el código del sitio, que es público: llegan en un enlace #apuntes=2026:<id>,2027:<id>.
 export function desdeEnlace(hash) {
@@ -12,7 +12,19 @@ export function desdeEnlace(hash) {
 }
 export const direccion = id => `https://docs.google.com/document/d/${id}/edit`;
 
-export const textoDe = t => (t.nota || t.cuerpo || t.titulo || "").trim();
+// Si `s` está en `todo` como renglones enteros: una palabra suelta que se repite no cuenta.
+const tiene = (todo, s) => `\n${todo}\n`.includes(`\n${s}\n`);
+// Lo que se pega: título, idea, texto y outline, sin repetir lo que ya está en otra parte.
+export function textoDe(t) {
+  let todo = "";
+  const sumar = (s, nombre = "") => { s = (s || "").replace(/\r\n?/g, "\n").trim(); if (s && !tiene(todo, s)) todo += (todo && "\n") + (nombre && nombre + ": ") + s; };
+  const o = t.outline, cuerpo = t.cuerpo || "";
+  sumar(t.titulo); if (!tiene(cuerpo, (t.nota || "").trim())) sumar(t.nota); sumar(cuerpo);
+  sumar(o?.central); for (const p of o?.partes || []) sumar(p.apunte, p.titulo.trim());
+  return todo;
+}
+// Lo que se pegaba antes de que existiera `apuntesTexto`.
+const pegadoDe = t => t.apuntesTexto ?? (t.nota || t.cuerpo || t.titulo || "").trim();
 export const docDe = (t, docs) => docs[new Date(t.creado).getFullYear()] || "";
 
 // Las pestañas se llaman a veces por el mes («ABRIL») y a veces por el número («DIEZ»).
@@ -27,14 +39,19 @@ export const yaPegada = (tab, id) => !!tab.documentTab.namedRanges?.[marca(id)];
 
 const RAYA = { color: { color: { rgbColor: { red: .63, green: .63, blue: .63 } } }, width: { magnitude: 1, unit: "PT" }, padding: { magnitude: 1, unit: "PT" }, dashStyle: "SOLID" };
 
+const objeto = (p, k) => p.paragraph.elements.some(e => e[k]);
+const esRaya = p => objeto(p, "horizontalRule") || !!p.paragraph.paragraphStyle?.borderBottom?.width?.magnitude;
+const contenido = p => p.paragraph.elements.map(e => e.textRun?.content || "").join("");
+const SIN_FORMATO = "bold,italic,underline,strikethrough,link,foregroundColor,backgroundColor";
+
+// Los enlaces quedan para tocar.
+const conEnlaces = (texto, desde, tabId) => [...texto.matchAll(/https?:\/\/\S+/g)].map(m => ({ updateTextStyle: { range: { startIndex: desde + m.index, endIndex: desde + m.index + m[0].length, tabId }, textStyle: { link: { url: m[0] } }, fields: "link" } }));
+
 // Al final de la pestaña: el texto y una raya, como están separadas las notas del Doc. La API no deja insertar la línea horizontal
 // de Docs, así que la raya es el borde de un párrafo vacío.
 export function pedidosPegar(tab, id, texto) {
   const tabId = tab.tabProperties.tabId, P = tab.documentTab.body.content.filter(x => x.paragraph);
-  const letras = p => p.paragraph.elements.map(e => e.textRun?.content || "").join("").trim();
-  const objeto = (p, k) => p.paragraph.elements.some(e => e[k]);
-  const esRaya = p => objeto(p, "horizontalRule") || !!p.paragraph.paragraphStyle?.borderBottom?.width?.magnitude;
-  const vacio = p => !letras(p) && !objeto(p, "inlineObjectElement") && !esRaya(p);
+  const vacio = p => !contenido(p).trim() && !objeto(p, "inlineObjectElement") && !esRaya(p);
   const ultimo = P.at(-1), conAlgo = P.filter(p => !vacio(p)).at(-1);
   // Una nota escrita a mano puede no tener raya abajo. El primer párrafo es el título de la pestaña.
   const falta = !!conAlgo && conAlgo !== P[0] && !esRaya(conAlgo);
@@ -48,7 +65,8 @@ export function pedidosPegar(tab, id, texto) {
     { insertText: { location: { index: desde, tabId }, text: salto + antes + limpio + "\n\n" } },
     { updateParagraphStyle: { range: rango(a, raya + 2), paragraphStyle: estilo ? { namedStyleType: estilo } : {}, fields: (estilo ? "namedStyleType," : "") + "alignment,indentFirstLine,indentStart,borderBottom" } },
     ...(ultimo.paragraph.bullet ? [{ deleteParagraphBullets: { range: rango(a, raya + 2) } }] : []),
-    { updateTextStyle: { range: rango(a, raya + 1), textStyle: {}, fields: "bold,italic,underline,strikethrough,link,foregroundColor,backgroundColor" } },
+    { updateTextStyle: { range: rango(a, raya + 1), textStyle: {}, fields: SIN_FORMATO } },
+    ...conEnlaces(limpio, cuerpo, tabId),
     ...(falta ? [conRaya(a)] : []),
     conRaya(raya),
     // La marca viaja con el pegado: si se corta la conexión y se reintenta, no se pega dos veces.
@@ -56,15 +74,43 @@ export function pedidosPegar(tab, id, texto) {
   ];
 }
 
-// Devuelve la dirección de la pestaña donde quedó la idea.
-export async function pegar(t, docId, pedir) {
+// Reemplaza una nota ya pegada por su versión nueva. Devuelve null si no se puede sin pisar algo escrito a mano en el Doc:
+// solo se reemplaza lo que pegó la herramienta y sigue igual, o una nota cuyos renglones están todos en el texto nuevo.
+export function pedidosActualizar(tab, id, viejo, nuevo) {
+  const tabId = tab.tabProperties.tabId, r = tab.documentTab.namedRanges?.[marca(id)]?.namedRanges?.[0]?.ranges?.[0]; if (!r) return null;
+  const P = tab.documentTab.body.content.filter(x => x.paragraph), i = P.findIndex(p => p.endIndex > r.startIndex), f = P.findIndex((p, k) => k >= i && esRaya(p));
+  const tramo = (a, b) => {
+    const L = P.filter(p => p.endIndex > a && p.startIndex < b), E = L.flatMap(p => p.paragraph.elements);
+    // Una imagen, una negrita o un resaltado los puso la persona.
+    if (!L.length || E.some(e => !e.textRun || ["bold", "italic", "strikethrough", "backgroundColor"].some(k => e.textRun.textStyle?.[k]))) return null;
+    return { a, b, texto: L.map(contenido).join("").slice(a - L[0].startIndex, b - L[0].startIndex) };
+  };
+  let nota = null;
+  if (f > i) { let u = f - 1; while (u > i && !contenido(P[u]).trim()) u--; nota = tramo(P[i].startIndex, P[u].endIndex - 1); }
+  if (!nota || !nota.texto.split(/[\n\v]/).every(s => !s.trim() || tiene(nuevo, s.trim()))) { nota = tramo(r.startIndex, r.endIndex); if (nota?.texto !== viejo) nota = null; }
+  if (!nota || nota.texto === nuevo) return nota && [];
+  const range = { startIndex: nota.a, endIndex: nota.a + nuevo.length, tabId };
+  return [
+    { deleteNamedRange: { name: marca(id), tabsCriteria: { tabIds: [tabId] } } },
+    { deleteContentRange: { range: { startIndex: nota.a, endIndex: nota.b, tabId } } },
+    { insertText: { location: { index: nota.a, tabId }, text: nuevo } },
+    { updateTextStyle: { range, textStyle: {}, fields: SIN_FORMATO } },
+    ...conEnlaces(nuevo, nota.a, tabId),
+    { createNamedRange: { name: marca(id), range } },
+  ];
+}
+
+// Pega la idea o, si `viejo` dice qué se había pegado, la actualiza. Devuelve la dirección de su pestaña, o null si no se tocó.
+export async function pegar(t, docId, pedir, viejo) {
   for (let intento = 0; ; intento++) {
     const doc = await pedir(`${API}${docId}?includeTabsContent=true&fields=${encodeURIComponent(CAMPOS)}`), tab = pestanaDelMes(doc, t.creado);
     if (!tab) throw Object.assign(new Error("Sin pestaña del mes"), { mostrar: `No encontré la pestaña de ${MESES[new Date(t.creado).getMonth()]} en tu Doc de Apuntes.` });
     const enlace = `${direccion(docId)}?tab=${tab.tabProperties.tabId}`;
-    if (yaPegada(tab, t.id)) return enlace;
+    if (viejo === undefined && yaPegada(tab, t.id)) return enlace;
+    const requests = viejo === undefined ? pedidosPegar(tab, t.id, textoDe(t)) : pedidosActualizar(tab, t.id, viejo, textoDe(t));
+    if (!requests?.length) return requests && enlace;
     try {
-      await pedir(`${API}${docId}:batchUpdate`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ requests: pedidosPegar(tab, t.id, textoDe(t)), writeControl: { requiredRevisionId: doc.revisionId } }) });
+      await pedir(`${API}${docId}:batchUpdate`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ requests, writeControl: { requiredRevisionId: doc.revisionId } }) });
       return enlace;
     } catch (e) {
       // 400: el Doc cambió entre la lectura y el pegado. Se relee y se prueba de nuevo.
@@ -73,36 +119,48 @@ export async function pegar(t, docId, pedir) {
   }
 }
 
-// Lo que usa Cuaderno. auto: cada idea se pega al guardarla; si es false, se pega solo al tocar el botón.
+// Lo que usa Cuaderno. auto: cada idea se pega al guardarla y se actualiza cuando se la desarrolla; si es false, se pega solo al tocar el botón.
 // docs(): { año: id }. listo(): si ya hay permiso para escribir en Docs. conectar(): lo pide.
 // Un solo lugar para elegir: true pega al guardar; false, con el botón «Pegar en Apuntes».
 const SOLA = true;
 const COLA = "faen.apuntes.cola";
-export function crearApuntes({ almacen, docs, pedir, listo, conectar, avisar, auto = SOLA, ls = globalThis.localStorage }) {
+export function crearApuntes({ almacen, docs, pedir, listo, conectar, avisar, auto = SOLA, ls = globalThis.localStorage, espera = 15000 }) {
   const cola = () => { try { return JSON.parse(ls.getItem(COLA)) || []; } catch { return []; } };
   const sacar = id => ls.setItem(COLA, JSON.stringify(cola().filter(x => x !== id)));
   const encolar = id => ls.setItem(COLA, JSON.stringify([...new Set([...cola(), id])]));
-  const una = async t => { const enlace = await pegar(t, docDe(t, docs()), pedir); almacen.cambiar(t.id, { apuntes: enlace }); return enlace; };
-  let enCurso = false;
+  const una = async t => { const enlace = await pegar(t, docDe(t, docs()), pedir); almacen.cambiar(t.id, { apuntes: enlace, apuntesTexto: textoDe(t) }); return enlace; };
+  let enCurso = false, reloj;
+  // Las que siguieron creciendo después de pegarse. Un texto listo o publicado ya no cambia en Apuntes.
+  const dejadas = new Map();
+  const cambiadas = () => !auto ? [] : almacen.listar().filter(t => t.apuntes && ["idea", "borrador"].includes(t.estado) && docDe(t, docs()) && textoDe(t) && textoDe(t) !== pegadoDe(t) && dejadas.get(t.id) !== textoDe(t));
 
   // La cola es de este dispositivo: lo que se anota sin conexión se pega cuando vuelve, y solo desde acá.
   async function vaciar() {
-    if (enCurso || !cola().length) return;
+    if (enCurso || !cola().length && !cambiadas().length) return;
     enCurso = true;
     try {
       if (!await listo()) return;
       for (const id of cola()) {
         const t = almacen.obtener(id);
+        // Una foto sin nota espera a que tenga texto.
+        if (t && !t.apuntes && !textoDe(t)) continue;
         if (t && !t.apuntes && docDe(t, docs())) try { await una(t); } catch (e) { if (!e.mostrar) throw e; avisar(e.mostrar); }
         sacar(id);
       }
+      for (const t of cambiadas()) {
+        const texto = textoDe(t);
+        if (await pegar(t, docDe(t, docs()), pedir, pegadoDe(t))) almacen.cambiar(t.id, { apuntesTexto: texto });
+        else { if (!dejadas.has(t.id)) avisar("Esa nota cambió en el Doc de Apuntes. No la actualicé para no pisarla."); dejadas.set(t.id, texto); }
+      }
     } catch (e) { console.warn("Queda para pegar después", e); } finally { enCurso = false; }
   }
+  // Mientras se escribe no se manda nada: se espera una pausa.
+  if (auto) almacen.suscribir?.(() => { clearTimeout(reloj); reloj = setTimeout(vaciar, espera); reloj?.unref?.(); });
   return {
     auto,
     puede: t => !!docDe(t, docs()) && !!textoDe(t),
     // Al guardar una idea nueva.
-    guardada(t) { if (!auto || !textoDe(t) || !docDe(t, docs())) return; encolar(t.id); return vaciar(); },
+    guardada(t) { if (!auto || !docDe(t, docs())) return; encolar(t.id); return vaciar(); },
     vaciar,
     async pegar(id) {
       // Pedir el permiso puede salir de la página: la idea queda en la cola y se pega a la vuelta.
