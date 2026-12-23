@@ -1,10 +1,11 @@
-// Conexión del sitio instalado con el Drive de la persona. Solo pide leer y escribir los datos de esta app (drive.appdata).
+// Conexión del sitio instalado con el Drive de la persona. Pide leer y escribir los datos de esta app (drive.appdata)
+// y, solo si la persona elige pegar sus ideas en Apuntes, también sus Docs (documents).
 // Va por redirección y no por ventana emergente: al abrir, el permiso vencido se renueva solo y sin mostrar nada.
 // El cliente tiene que ser del mismo proyecto de Google Cloud que la extensión: la carpeta de datos es una por proyecto.
 import { remotoDrive } from "../base/remoto_drive.js";
 
 export const CLIENTE = "425167387834-aalrapertsfj4fg1fle06svro0sf6o0e.apps.googleusercontent.com";
-const PERMISO = "https://www.googleapis.com/auth/drive.appdata", CLAVE = "faen.google";
+const PERMISO = "https://www.googleapis.com/auth/drive.appdata", DOCS = "https://www.googleapis.com/auth/documents", CLAVE = "faen.google";
 
 export function crearGoogle({ cliente = CLIENTE, ls = globalThis.localStorage, lugar = globalThis.location, historia = globalThis.history, pedir = (...a) => fetch(...a) } = {}) {
   const leer = () => { try { return JSON.parse(ls.getItem(CLAVE)) || {}; } catch { return {}; } };
@@ -12,11 +13,11 @@ export function crearGoogle({ cliente = CLIENTE, ls = globalThis.localStorage, l
   const vigente = () => { const g = leer(); return g.token && g.vence > Date.now() ? g.token : null; };
 
   // La dirección a la que vuelve Google tiene que ser igual a la autorizada: sin búsqueda ni hash.
-  const ir = callado => {
+  const ir = (callado, docs = !!leer().docs) => {
     const vuelta = crypto.randomUUID();
     anotar({ vuelta, hash: lugar.hash, callado });
     const { correo } = leer();
-    lugar.assign("https://accounts.google.com/o/oauth2/v2/auth?" + new URLSearchParams({ client_id: cliente, redirect_uri: lugar.origin + lugar.pathname, response_type: "token", scope: PERMISO, state: vuelta, ...(callado && { prompt: "none" }), ...(correo && { login_hint: correo }) }));
+    lugar.assign("https://accounts.google.com/o/oauth2/v2/auth?" + new URLSearchParams({ client_id: cliente, redirect_uri: lugar.origin + lugar.pathname, response_type: "token", scope: docs ? `${PERMISO} ${DOCS}` : PERMISO, state: vuelta, ...(callado && { prompt: "none" }), ...(correo && { login_hint: correo }) }));
   };
 
   return {
@@ -31,11 +32,19 @@ export function crearGoogle({ cliente = CLIENTE, ls = globalThis.localStorage, l
       const propio = !!g.vuelta && p.get("state") === g.vuelta;
       historia.replaceState(null, "", lugar.pathname + (propio ? g.hash || "" : ""));
       if (!propio) return "error";
-      const bien = p.has("access_token") && (p.get("scope") || "").split(" ").includes(PERMISO);
-      anotar({ vuelta: null, hash: null, ...(bien ? { conectado: true, preguntar: false, token: p.get("access_token"), vence: Date.now() + (Number(p.get("expires_in")) - 60) * 1000 } : { preguntar: true }) });
+      const dados = (p.get("scope") || "").split(" "), bien = p.has("access_token") && dados.includes(PERMISO);
+      anotar({ vuelta: null, hash: null, ...(bien ? { conectado: true, docs: dados.includes(DOCS), preguntar: false, token: p.get("access_token"), vence: Date.now() + (Number(p.get("expires_in")) - 60) * 1000 } : { preguntar: true }) });
       return bien ? "ok" : g.callado ? "callado" : "error";
     },
     conectar: () => ir(false),
+    conectarDocs: () => ir(false, true),
+    conDocs: () => !!vigente() && !!leer().docs,
+    async pedirDocs(url, op = {}) {
+      const r = await pedir(url, { ...op, headers: { ...op.headers, Authorization: "Bearer " + vigente() } });
+      if (r.status === 401) anotar({ token: null });
+      if (!r.ok) throw Object.assign(new Error("Docs respondió " + r.status), { status: r.status });
+      return r.json();
+    },
     // Solo si no hace falta preguntar nada y hay internet de verdad: si no, el celular quedaría en una página de error.
     async renovar(libre = () => true) {
       const g = leer();
