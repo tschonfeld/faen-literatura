@@ -5,7 +5,9 @@ import { crearTexto, crearConexion, cambiarItem, borrarItem, unir, nombre } from
 const CONTENIDO = ["titulo", "cuerpo", "nota", "respuestas", "outline"];
 // Cada texto lleva en `v` la última edición que incluye de cada dispositivo. Una versión que no incluye a la otra es un cambio cruzado.
 const incluye = (a, b) => Object.entries(b.v).every(([d, m]) => (a.v[d] || "") >= m);
-const mismoContenido = (a, b) => CONTENIDO.every(k => JSON.stringify(a[k]) === JSON.stringify(b[k]));
+// Chrome devuelve las claves ordenadas por nombre y el navegador no: el orden no cuenta como diferencia.
+const enOrden = v => JSON.stringify(v, (_, x) => x && typeof x === "object" && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort(([a], [b]) => a < b ? -1 : 1)) : x);
+const mismoContenido = (a, b) => CONTENIDO.every(k => enOrden(a[k]) === enOrden(b[k]));
 
 const CLAVE = "faen.items", CLAVE_PEND = "faen.pendientes", CLAVE_BASE = "faen.base";
 
@@ -129,6 +131,8 @@ export function crearAlmacen({ local, fotos, espera = 1500 }) {
   return {
     listar: () => vivos("texto").sort((a, b) => b.modificado.localeCompare(a.modificado)),
     obtener: id => { const x = items.get(id); return x && !x.borrado ? x : null; },
+    // Si la última edición se hizo en este dispositivo.
+    propio: id => { const x = items.get(id); return !!x && x.v?.[base.get(DISP)] === x.modificado; },
     crear: datos => guardar(crearTexto(datos)),
     cambiar: (id, parche) => { const x = items.get(id); return x && !x.borrado ? guardar(cambiarItem(x, parche)) : null; },
     // Borra el texto y sus conexiones. Devuelve una función para deshacer.
