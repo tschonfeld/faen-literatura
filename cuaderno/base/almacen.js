@@ -45,8 +45,7 @@ export function crearAlmacen({ local, fotos, espera = 1500 }) {
     for (const x of items.values()) if (x.modificado > (base.get(x.id) || "")) pendientes.add(x.id);
   };
   const persistir = () => { try { releer(); local.escribir([...items.values()], [...pendientes], Object.fromEntries(base)); return true; } catch { return false; } };
-  const guardar = nuevo => {
-    const item = firmar(nuevo);
+  const guardar = (nuevo, item = firmar(nuevo)) => {
     items.set(item.id, item); pendientes.add(item.id);
     const ok = persistir();
     if (remoto) { estado = "guardando"; clearTimeout(reloj); reloj = setTimeout(sincronizar, espera); }
@@ -56,28 +55,33 @@ export function crearAlmacen({ local, fotos, espera = 1500 }) {
   };
   const vivos = tipo => [...items.values()].filter(x => x.tipo === tipo && !x.borrado);
   const recibir = ajenos => {
-    const antes = items, copias = [];
+    const antes = items, copias = [], fusiones = [];
     // Si se escribió lo mismo en dos dispositivos, gana lo último y lo otro queda como texto aparte.
     for (const y of ajenos) {
       const x = items.get(y?.id);
       if (!x || x.tipo !== "texto" || x.modificado === y.modificado) continue;
+      if (x.v && y.v && !x.borrado && !y.borrado) {
+        // Una anotación (ver `anotar`) no es una edición: gana el contenido más completo y se conserva el vínculo con Apuntes.
+        const [nuevo, viejo] = x.modificado > y.modificado ? [x, y] : [y, x], ambos = incluye(nuevo, viejo), contenido = ambos || !incluye(viejo, nuevo) ? nuevo : viejo, con = nuevo.apuntes ? nuevo : viejo;
+        if (contenido !== nuevo || con.apuntes && !nuevo.apuntes) fusiones.push({ ...contenido, apuntes: con.apuntes, apuntesTexto: con.apuntesTexto, modificado: new Date(Date.parse(nuevo.modificado) + 1).toISOString() });
+      }
       if (x.v && y.v) { if (incluye(x, y) || incluye(y, x)) continue; }
       // Textos de antes de que existiera `v`.
       else if (!pendientes.has(x.id) || y.modificado <= (base.get(y.id) || "") || enVuelo.get(y.id) === y.modificado) continue;
       const pierde = x.modificado > y.modificado ? y : x;
       if (pierde.borrado || mismoContenido(x, y)) continue;
-      const { id, tipo, creado, modificado, doc, post, url, ...resto } = pierde;
+      const { id, tipo, creado, modificado, doc, post, url, apuntes, apuntesTexto, ...resto } = pierde;
       // Los dos dispositivos pueden notar el cruce: con el mismo id y la misma fecha, queda una sola copia.
       copias.push({ ...crearTexto(resto), titulo: nombre(pierde) + " (otra versión)", id: `${id}-${Date.parse(modificado)}`, creado, modificado });
     }
     items = new Map(unir([...items.values()], ajenos).map(x => [x.id, x]));
-    let cambio = copias.length > 0;
+    let cambio = copias.length + fusiones.length > 0;
     const nuevas = copias.filter(c => !items.has(c.id));
     for (const y of ajenos) if (y?.id && y.modificado > (base.get(y.id) || "")) base.set(y.id, y.modificado);
     for (const [id, x] of items) if (antes.get(id) !== x) { cambio = true; pendientes.delete(id); }
-    for (const c of nuevas) { items.set(c.id, c); pendientes.add(c.id); }
+    for (const c of [...nuevas, ...fusiones]) { items.set(c.id, c); pendientes.add(c.id); }
     if (cambio) { persistir(); avisar(); }
-    if (copias.length && !enCurso) { clearTimeout(reloj); reloj = setTimeout(sincronizar, espera); }
+    if (copias.length + fusiones.length && !enCurso) { clearTimeout(reloj); reloj = setTimeout(sincronizar, espera); }
   };
 
   async function pasada() {
@@ -132,7 +136,9 @@ export function crearAlmacen({ local, fotos, espera = 1500 }) {
     listar: () => vivos("texto").sort((a, b) => b.modificado.localeCompare(a.modificado)),
     obtener: id => { const x = items.get(id); return x && !x.borrado ? x : null; },
     // Si la última edición se hizo en este dispositivo.
-    propio: id => { const x = items.get(id); return !!x && x.v?.[base.get(DISP)] === x.modificado; },
+    propio: id => { const x = items.get(id); return !!x?.v && Object.values(x.v).every(m => m <= (x.v[base.get(DISP)] || "")); },
+    // Lo que apunta la herramienta (dónde se pegó, qué se pegó) viaja a los otros dispositivos sin contar como una edición.
+    anotar: (id, parche) => { const x = items.get(id); return x && !x.borrado ? guardar(null, cambiarItem(x, parche)) : null; },
     crear: datos => guardar(crearTexto(datos)),
     cambiar: (id, parche) => { const x = items.get(id); return x && !x.borrado ? guardar(cambiarItem(x, parche)) : null; },
     // Borra el texto y sus conexiones. Devuelve una función para deshacer.
