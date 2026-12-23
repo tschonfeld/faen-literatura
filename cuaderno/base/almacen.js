@@ -2,7 +2,7 @@
 // Un remoto es { traer(): ítems[], enviar(ítems), subirFoto?(blob): id, urlFoto?(id): url, escuchar?(fn) }.
 import { crearTexto, crearConexion, cambiarItem, borrarItem, unir, nombre } from "./modelo.js";
 
-const CONTENIDO = ["titulo", "cuerpo", "nota", "respuestas"];
+const CONTENIDO = ["titulo", "cuerpo", "nota", "respuestas", "outline"];
 // Cada texto lleva en `v` la última edición que incluye de cada dispositivo. Una versión que no incluye a la otra es un cambio cruzado.
 const incluye = (a, b) => Object.entries(b.v).every(([d, m]) => (a.v[d] || "") >= m);
 const mismoContenido = (a, b) => CONTENIDO.every(k => JSON.stringify(a[k]) === JSON.stringify(b[k]));

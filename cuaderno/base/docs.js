@@ -1,6 +1,7 @@
 // Pasa un texto a Google Docs. Dentro de Claude lo crea en «01 · Borradores»; fuera, lo copia con formato.
 import { nombre } from "./modelo.js";
 import { aHtml } from "../cuaderno/borrador.js";
+import { bloquesAHtml } from "../cuaderno/outline.js";
 const DRIVE = "Google Drive";
 
 export function crearADocs() {
@@ -9,7 +10,7 @@ export function crearADocs() {
     usarClaude: m => { mcp = m; },
     directo: () => !!mcp,
     async pasar(t) {
-      const html = aHtml(t), fotos = t.fotos.length ? " Las fotos siguen en Cuaderno." : "";
+      const html = t.bloques ? bloquesAHtml(t.bloques) : aHtml(t), fotos = t.fotos.length ? " Las fotos siguen en Cuaderno." : "";
       if (!mcp) {
         await navigator.clipboard.write([new ClipboardItem({ "text/html": new Blob([html], { type: "text/html" }), "text/plain": new Blob([t.cuerpo], { type: "text/plain" }) })]);
         return { aviso: "Copiado. Pegalo en un Google Doc." + fotos };

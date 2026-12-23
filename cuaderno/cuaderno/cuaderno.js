@@ -4,6 +4,7 @@ import { DIA, preguntar, ultimaFrase, masCercano } from "./preguntas.js";
 import { paraSeguir } from "./seguir.js";
 import { sugerencias } from "../constelacion/cruces.js";
 import { armar, sumar } from "./borrador.js";
+import { montarOutline, acompanar } from "./outline_vista.js";
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const ESTADO = { idea: "Idea", borrador: "Borrador", listo: "Listo para subir", publicado: "Publicado" };
@@ -36,13 +37,14 @@ export function montar(raiz, almacen, { abrir, avisar, ia, ruta, aDocs }) {
   const [vista, id] = ruta;
   if (vista === "texto") return montarTexto(raiz, almacen, { avisar, ia, id, aDocs });
   if (vista === "desarrollar") return montarDesarrollo(raiz, almacen, { abrir, avisar, ia, id });
+  if (vista === "outline") return almacen.obtener(id) ? montarOutline(raiz, almacen, { abrir, avisar, ia, id, aDocs }) : noEsta(raiz, almacen, id);
   return montarLista(raiz, almacen, { avisar });
 }
 
 function montarLista(raiz, almacen, { avisar }) {
   let q = dia() % DIA.length, propuesta = 0, fotos = JSON.parse(recordar("faen.fotos") || "[]"), ver = "todo", busca = "", soltarFotos = () => {}, ocupado = false;
   raiz.innerHTML = `<div class="cuaderno"><form class="cua-captura"><label for="cua-nota"><span id="cua-dia"></span><textarea id="cua-nota" rows="2" placeholder="Anotá una idea, una frase, un enlace…"></textarea></label>
-    <div class="cua-fotos" hidden></div><div class="fila"><button class="p">Guardar</button><span class="cua-archivo">Fotos<input type="file" accept="image/*" multiple aria-label="Agregar fotos"></span><button type="button" data-h="otra">Otra pregunta</button></div></form>
+    <div class="cua-fotos" hidden></div><div class="fila"><button class="p">Guardar</button><span class="cua-archivo">Fotos<input type="file" accept="image/*" multiple aria-label="Agregar fotos"></span><button type="button" data-h="otra">Otra pregunta</button><button type="button" data-h="outline">Armar outline</button></div></form>
     <section class="cua-retomar" hidden></section>
     <section class="cua-cosas"><div class="cua-filtros" hidden><input type="search" aria-label="Buscar" placeholder="Buscar"><select aria-label="Qué mostrar"></select></div><ul class="cua-lista"></ul></section></div>`;
   const $ = s => raiz.querySelector(s), nota = $("#cua-nota");
@@ -54,7 +56,7 @@ function montarLista(raiz, almacen, { avisar }) {
     $(".cua-filtros").hidden = todos.length < 2;
     $("select").innerHTML = [["todo", `Todo (${todos.length})`], ...ESTADOS.map(e => [e, `${{ idea: "Ideas", borrador: "Borradores", listo: "Listos para subir", publicado: "Publicados" }[e]} (${todos.filter(t => t.estado === e).length})`])].map(([v, n]) => `<option value="${v}"${v === ver ? " selected" : ""}>${n}</option>`).join("");
     $(".cua-lista").innerHTML = L.map(t => { const p = contarPalabras(t.cuerpo), f = t.fotos.length, medio = t.enCurso?.antes;
-      return `<li><a href="#texto-${esc(t.id)}">${esc(nombre(t))}<small>${[ESTADO[t.estado], p && `${p} ${p === 1 ? "palabra" : "palabras"}`, f && `${f} ${f === 1 ? "foto" : "fotos"}`].filter(Boolean).join(", ")}</small></a>${t.estado === "idea" ? `<button data-h="desarrollar" data-id="${esc(t.id)}">${medio ? "Seguir desarrollando" : "Desarrollar"}</button>` : ""}</li>`; }).join("")
+      return `<li><a href="#texto-${esc(t.id)}">${esc(nombre(t))}<small>${[ESTADO[t.estado], p && `${p} ${p === 1 ? "palabra" : "palabras"}`, f && `${f} ${f === 1 ? "foto" : "fotos"}`, t.outline && "con outline"].filter(Boolean).join(", ")}</small></a>${t.estado === "idea" ? `<button data-h="desarrollar" data-id="${esc(t.id)}">${medio ? "Seguir desarrollando" : "Desarrollar"}</button>` : ""}</li>`; }).join("")
       || `<li class="cua-vacio">${todos.length ? "Nada coincide con lo que buscás." : "Todavía no hay nada anotado. Alcanza con una línea: después, cuatro preguntas la convierten en un primer borrador."}</li>`;
     const P = paraSeguir(todos, dia()), r = P[propuesta % P.length], c = $(".cua-retomar"); c.hidden = !r;
     if (r) { const t = r.texto, u = ultimaFrase(t.cuerpo), desarrollo = t.enCurso?.antes && !t.enCurso?.traba?.respuesta?.trim();
@@ -65,6 +67,7 @@ function montarLista(raiz, almacen, { avisar }) {
   raiz.onclick = e => { const b = e.target.closest("[data-h]"); if (!b) return;
     if (b.dataset.h === "otra") { q = (q + 1) % DIA.length; pintarDia(); }
     if (b.dataset.h === "desarrollar") location.hash = "desarrollar-" + b.dataset.id;
+    if (b.dataset.h === "outline") { const t = guardarIdea(); if (t) location.hash = "outline-" + t.id; }
     if (b.dataset.h === "abrir") location.hash = "texto-" + b.dataset.id;
     if (b.dataset.h === "proxima") { propuesta++; pintar(); $("[data-h=proxima]")?.focus(); }
     if (b.dataset.h === "sacar-foto") { fotos = fotos.filter(f => f.id !== b.dataset.id); pintarFotos(); } };
@@ -72,9 +75,10 @@ function montarLista(raiz, almacen, { avisar }) {
   raiz.onchange = async e => {
     if (e.target.matches("select")) { ver = e.target.value; pintar(); }
     if (e.target.type === "file") { const a = [...e.target.files]; e.target.value = ""; ocupado = true; $(".cua-captura .p").disabled = true; fotos.push(...await leerFotos(a, almacen, avisar)); recordar("faen.fotos", JSON.stringify(fotos)); ocupado = false; if (!raiz.contains(nota)) return; $(".cua-captura .p").disabled = false; pintarFotos(); } };
-  $("form").onsubmit = e => { e.preventDefault(); const v = nota.value.trim();
+  function guardarIdea() { const v = nota.value.trim();
     if (ocupado) return; if (!v && !fotos.length) return nota.focus();
-    const t = almacen.crear({ nota: v, fotos }); nota.value = ""; recordar("faen.nota", ""); fotos = []; pintarFotos();
+    const t = almacen.crear({ nota: v, fotos }); nota.value = ""; recordar("faen.nota", ""); fotos = []; pintarFotos(); return t; }
+  $("form").onsubmit = e => { e.preventDefault(); const t = guardarIdea(); if (!t) return;
     avisar("Idea guardada.", { texto: "Desarrollar", hacer: () => { location.hash = "desarrollar-" + t.id; } }); };
   pintarDia(); pintar(); if (fotos.length) pintarFotos();
   const baja = almacen.suscribir(pintar);
@@ -142,6 +146,7 @@ function montarTexto(raiz, almacen, { avisar, ia, id, aDocs }) {
     <input id="cua-titulo" aria-label="Título" placeholder="Título"><p class="cua-nota" id="cua-origen"></p><p class="cua-endoc" id="cua-endoc" hidden></p>
     <textarea class="cua-cuerpo" id="cua-cuerpo" aria-label="Texto" placeholder="Escribí acá."></textarea><p class="cua-chico" id="cua-palabras"></p><div class="cua-fotos"></div></div>
     <div class="cua-lado"><section class="cua-traba"></section>
+    <section class="cua-bloque cua-guia"></section>
     <section class="cua-bloque"><span class="cua-archivo">Agregar fotos<input type="file" accept="image/*" multiple aria-label="Agregar fotos"></span><div id="cua-docs" class="cua-unidos"></div></section>
     <section class="cua-bloque"><label>Estado<select id="cua-estado">${ESTADOS.map(e => `<option value="${e}">${ESTADO[e]}</option>`).join("")}</select></label><label>Sección del blog<select id="cua-seccion"><option value="">Sin elegir</option>${SECCIONES.map(s => `<option>${esc(s)}</option>`).join("")}</select></label></section>
     <section class="cua-bloque"><h2>Se conecta con</h2><div class="cua-unidos" id="cua-unidos"></div><div id="cua-sugeridas" class="cua-unidos"></div><label>Conectar con otro texto<select id="cua-conectar"></select></label></section>
@@ -149,9 +154,10 @@ function montarTexto(raiz, almacen, { avisar, ia, id, aDocs }) {
   const $ = s => raiz.querySelector(s), titulo = $("#cua-titulo"), cuerpo = $("#cua-cuerpo");
   const poner = (el, v) => { if (el.value !== v) { const { selectionStart: a, selectionEnd: b } = el, foco = document.activeElement === el; el.value = v; if (foco) el.setSelectionRange(a, b); } };
   const guardarTraba = () => { const t = almacen.obtener(id); if (t) almacen.cambiar(id, { enCurso: { ...EN_CURSO, ...t.enCurso, traba: traba && structuredClone(traba) } }); };
+  const guia = acompanar($(".cua-guia"), almacen, { id, avisar });
   function pintar() {
     const t = almacen.obtener(id); if (!t) return;
-    poner(titulo, t.titulo); poner(cuerpo, t.cuerpo); titulo.placeholder = t.cuerpo || t.nota ? nombre({ ...t, titulo: "" }) : "Título";
+    guia(t); poner(titulo, t.titulo); poner(cuerpo, t.cuerpo); titulo.placeholder = t.cuerpo || t.nota ? nombre({ ...t, titulo: "" }) : "Título";
     const o = [t.pregunta, t.cuerpo.includes(t.nota) ? "" : t.nota].filter(Boolean).join("\n"); $("#cua-origen").textContent = o; $("#cua-origen").hidden = !o;
     const p = contarPalabras(t.cuerpo); $("#cua-palabras").textContent = `${p} ${p === 1 ? "palabra" : "palabras"}`;
     $("#cua-estado").value = t.estado;

@@ -3,7 +3,7 @@ const DIA = 864e5;
 
 export function aMedias(t) {
   const e = t.enCurso;
-  return !!(e?.traba?.respuesta?.trim() || e?.antes?.pasos?.some(p => p.respuesta?.trim()));
+  return !!(t.outline && !t.cuerpo.trim() || e?.traba?.respuesta?.trim() || e?.antes?.pasos?.some(p => p.respuesta?.trim()));
 }
 
 // textos: de más nuevo a más viejo por fecha de cambio. dia: número de día, para rotar las ideas.
