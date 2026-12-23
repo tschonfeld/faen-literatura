@@ -92,7 +92,7 @@ if (globalThis.claude?.use) {
   if (porCrear) { avisar("Creando el Google Doc…"); pasarADoc({ almacen, aDocs, avisar, ...porCrear }); }
   if (google.conectado() && google.vigente()) almacen.usarRemoto(google.remoto()).then(() => apuntes.vaciar()).then(() => google.averiguarCorreo()).then(pintarEstado);
   else setTimeout(renovar, compartido ? 3000 : 0);
-  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { renovar(); apuntes.vaciar(); } });
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") renovar(); apuntes.vaciar(); });
   addEventListener("online", () => apuntes.vaciar());
   pintarEstado();
 }
