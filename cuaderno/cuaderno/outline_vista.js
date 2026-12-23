@@ -1,12 +1,13 @@
 // Pantalla del outline (#outline-<id>) y la lista que acompaña mientras se escribe.
 import { nombre } from "../base/modelo.js";
 import { masCercano } from "./preguntas.js";
-import { TIPOS, crearOutline, cambiarParte, quitarParte, moverParte, sumarParte, conApuntes, otraPregunta, aCuerpo, aBloques, bloquesATexto, bloquesAHtml } from "./outline.js";
+import { TIPOS, crearOutline, cambiarParte, quitarParte, moverParte, sumarParte, conApuntes, otraPregunta, aCuerpo, resumenDe, resumenViejo, resumirConIa } from "./outline.js";
+import { pasarADoc } from "./pasar.js";
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const segura = u => /^https:\/\//.test(u || "");
 
-export function montarOutline(raiz, almacen, { abrir, avisar, ia, id, aDocs }) {
+export function montarOutline(raiz, almacen, { abrir, avisar, ia, id, aDocs, conIa }) {
   const t0 = almacen.obtener(id), vistas = {};
   let forma = null, eligiendo = !t0.outline, vivo = true;
   raiz.innerHTML = `<div class="cua-desarrollar cua-outline"><a class="cua-volver" href="#texto-${esc(id)}">Volver al texto</a><h1>Outline</h1><p class="cua-nota"></p><div class="out-tipos"></div><div class="out-cuerpo"></div></div>`;
@@ -24,6 +25,9 @@ export function montarOutline(raiz, almacen, { abrir, avisar, ia, id, aDocs }) {
     if (!o) return;
     poner($("#out-central"), o.central);
     for (const p of o.partes) { const c = $(`[data-parte="${p.id}"]`); poner(c.querySelector("input"), p.titulo); poner(c.querySelector("textarea"), p.apunte); if (c.dataset.pensando !== "1") c.querySelector(".out-pregunta").textContent = p.pregunta; }
+    const r = $(".out-resumen"), s = resumenDe(o), P = r.querySelector("p"), b = r.querySelector("button");
+    P.textContent = s || "Respondé al menos dos partes y acá se arma solo."; P.classList.toggle("cua-chico", !s);
+    if (b && !b.disabled) { b.hidden = !s || !!o.resumen && !resumenViejo(o); b.textContent = o.resumen ? "Cambiaste respuestas: rehacer con IA" : "Resumir con IA"; }
     if (foco) $(foco)?.focus();
   }
   const poner = (el, v) => { if (el.value !== v) el.value = v; };
@@ -36,8 +40,9 @@ export function montarOutline(raiz, almacen, { abrir, avisar, ia, id, aDocs }) {
       <ol class="out-partes">${o.partes.map((p, i) => `<li data-parte="${p.id}"><input aria-label="Nombre de la parte ${i + 1}" placeholder="Nombre de esta parte"><p class="out-pregunta" aria-live="polite"></p><textarea rows="2" aria-label="Qué va en la parte ${i + 1}" placeholder="Una línea alcanza."></textarea>
         <div class="out-botones"><button data-o="otra">Otra pregunta</button><button data-o="subir" aria-label="Subir la parte ${i + 1}"${i ? "" : " disabled"}>↑</button><button data-o="bajar" aria-label="Bajar la parte ${i + 1}"${i < o.partes.length - 1 ? "" : " disabled"}>↓</button><button data-o="quitar" aria-label="Quitar la parte ${i + 1}">Quitar</button></div></li>`).join("")}</ol>
       <button data-o="sumar">Agregar una parte</button>
+      <section class="out-resumen"><h2>Resumen</h2><p></p>${conIa ? '<button data-o="resumir">Resumir con IA</button>' : ""}</section>
       <div class="out-fin"><button class="p" data-o="escribir">Escribir con este outline</button>${segura(t.doc)
-        ? `<button data-o="copiar">Copiar el outline</button><a href="${esc(t.doc)}" target="_blank" rel="noopener">Abrir el Google Doc</a>`
+        ? `<button data-o="docs">Crear otro Google Doc con el outline</button><a href="${esc(t.doc)}" target="_blank" rel="noopener">Abrir el Google Doc</a>`
         : `<button data-o="docs">${aDocs.directo() ? "Crear Google Doc con el outline" : "Copiar para Google Docs"}</button>`}</div>`;
   }
 
@@ -70,14 +75,14 @@ export function montarOutline(raiz, almacen, { abrir, avisar, ia, id, aDocs }) {
     escribir() { abrir(id); },
     async docs(b) {
       b.disabled = true;
-      try { const t = almacen.obtener(id), B = aBloques(t.outline, t.cuerpo), r = await aDocs.pasar({ ...t, cuerpo: bloquesATexto(B), bloques: B }); if (r.enlace) almacen.cambiar(id, { doc: r.enlace }); avisar(r.aviso); }
-      catch (e) { console.warn(e); avisar(e.mostrar || "No se pudo pasar a Google Docs. El outline sigue acá."); }
+      await pasarADoc({ almacen, aDocs, avisar, id, outline: true });
       b.disabled = false;
     },
-    async copiar() {
-      const B = aBloques(leer());
-      try { await navigator.clipboard.write([new ClipboardItem({ "text/html": new Blob([bloquesAHtml(B)], { type: "text/html" }), "text/plain": new Blob([bloquesATexto(B)], { type: "text/plain" }) })]); avisar("Copiado. Pegalo en tu Google Doc."); }
-      catch (e) { console.warn(e); avisar("No se pudo copiar. El outline sigue acá."); }
+    async resumir(b) {
+      const t = almacen.obtener(id); b.disabled = true; b.textContent = "Resumiendo…";
+      try { const resumen = await resumirConIa(ia, t.outline, t); if (vivo && leer()) guardar({ ...leer(), resumen }); }
+      catch (e) { console.warn(e); avisar("No se pudo resumir con IA. " + (e?.message || "")); }
+      b.disabled = false; if (vivo) pintar();
     },
   };
   function mover(p, d) { guardar(moverParte(leer(), p, d)); const s = `[data-parte="${p}"] [data-o=${d < 0 ? "subir" : "bajar"}]`; pintar($(s)?.disabled ? `[data-parte="${p}"] input` : s); $(`[data-parte="${p}"]`)?.scrollIntoView({ block: "nearest" }); }
