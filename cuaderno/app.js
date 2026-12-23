@@ -22,7 +22,7 @@ const abrir = id => { location.hash = "texto-" + id; };
 function mostrar() {
   // Un aviso de la pantalla anterior taparía los botones; uno recién puesto, junto con el cambio, se queda.
   if (Date.now() - horaAviso > 300) $("#aviso").hidden = true;
-  const h = location.hash.slice(1), m = h.match(/^(texto|desarrollar)-(.+)$/), sec = h === "constelacion" ? h : "cuaderno", v = $("#vista");
+  const h = location.hash.slice(1), m = h.match(/^(texto|desarrollar|outline)-(.+)$/), sec = h === "constelacion" ? h : "cuaderno", v = $("#vista");
   desmontar(); v.onclick = v.oninput = v.onchange = null; v.replaceChildren(); v.scrollTop = 0;
   $("#secciones").innerHTML = SECCIONES.map(([k, n]) => `<a href="#${k}"${k === sec ? ' aria-current="page"' : ""}>${n}</a>`).join("");
   desmontar = sec === "constelacion" ? constelacion.montar(v, almacen, { abrir }) : cuaderno.montar(v, almacen, { abrir, avisar, ia: p => ia ? ia(p) : Promise.reject(new Error("sin IA")), ruta: m ? [m[1], m[2]] : ["lista"], aDocs });
