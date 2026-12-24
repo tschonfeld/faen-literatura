@@ -1,22 +1,23 @@
-.cua-outline h1{font-size:28px}
-.out-tipos{display:grid;gap:8px}.out-tipos>button{text-align:left;display:grid;gap:2px}.out-tipos small{font:14px/1.4 var(--u);color:var(--soft)}
+.out-tipos{display:grid;gap:8px}.out-tipos:empty{display:none}.out-tipos>button{text-align:left;display:grid;gap:2px}.out-tipos small{font:14px/1.4 var(--u);color:var(--soft)}
 .out-tipos>button[aria-pressed]{border-width:2px;border-color:var(--car)}
-.out-tipo{display:flex;align-items:center;justify-content:space-between;gap:12px}.out-tipo p{font:22px/1.2 var(--t)}
-.out-cuerpo{display:grid;gap:20px}.out-cuerpo:empty{display:none}
-.out-central span{font:19px/1.4 var(--s)}
+.cua-outline{grid-template-rows:auto auto auto 1fr;align-content:stretch;padding-bottom:0}
+.cua-outline .cua-nota{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.out-cuerpo{display:grid;align-content:start;grid-template-rows:auto auto 1fr}.out-cuerpo:empty{display:none}
 .cua-outline textarea{min-height:0;font:17px/1.55 var(--s);field-sizing:content}
-.out-partes{list-style:none;margin:0;padding:0;display:grid;gap:28px}.out-partes li{display:grid;gap:8px;border-top:1px solid var(--soft);padding-top:20px}
+.out-partes{list-style:none;margin:0 -16px;padding:0;border-top:1px solid var(--line)}.out-partes li{display:grid;gap:6px;border-bottom:1px solid var(--line);padding:10px 16px 6px}.out-partes li:has(>.out-fila){padding:0}
+.out-partes .out-fila{border:0;border-radius:0;text-align:left;display:grid;gap:1px;align-content:center;min-height:60px;padding:9px 16px}.out-fila:focus-visible{outline-offset:-3px}
+.out-fila b{font:400 18px/1.25 var(--t)}.out-fila small{font:15px/1.4 var(--s);color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.out-sugerido .out-fila small{font-style:italic}
+.out-central{padding-bottom:8px}.out-central span,.out-pregunta{font:17px/1.45 var(--s);color:var(--soft);overflow-wrap:anywhere}
 .out-partes input{border-radius:0;font:400 21px/1.2 var(--t);border-color:transparent;background:none;padding-left:0;text-overflow:ellipsis}
 .out-partes input:hover,.out-partes input:focus{border-bottom-color:var(--soft)}
-.out-pregunta{font:17px/1.45 var(--s);color:var(--soft);overflow-wrap:anywhere}
-.out-botones{display:flex;gap:6px;flex-wrap:wrap}.out-botones button{font-size:14px;padding:6px 12px;border-color:var(--line)}
-.out-fin{display:grid;gap:10px;border-top:1px solid var(--line);padding-top:20px}.out-fin a{justify-self:start;min-height:44px;display:inline-flex;align-items:center}
+.out-fin{position:sticky;bottom:0;align-self:end;background:var(--bg);display:grid;padding:10px 0 12px}
+.out-menu{display:grid;gap:10px}
+.boton{border:1px solid currentColor;border-radius:6px;min-height:44px;padding:9px 16px;text-decoration:none;text-align:center;font:inherit}
 .out-guia{list-style:none;margin:0;padding:0;display:grid;gap:4px}
 .out-guia label{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;padding:8px 0;align-items:start;font:17px/1.35 var(--s);cursor:pointer;overflow-wrap:anywhere}
 .out-guia input[type=checkbox]{width:20px;height:20px;min-height:0;margin:2px 0 0;padding:0;accent-color:var(--car)}
 .out-guia small{display:block;font:14px/1.45 var(--u);color:var(--soft)}.out-guia :checked+span{color:var(--soft);text-decoration:line-through}.out-guia :checked+span small{display:none}
 .out-idea{font:17px/1.45 var(--s);overflow-wrap:anywhere}
-.cua-guia .boton{border:1px solid currentColor;border-radius:6px;min-height:44px;padding:9px 16px;text-decoration:none;text-align:center;font:inherit}
-.out-resumen{background:var(--card);border-radius:10px;padding:18px;display:grid;gap:10px}.out-resumen h2{font-size:21px}.out-resumen p{font:17px/1.6 var(--s);overflow-wrap:anywhere}.out-resumen p.cua-chico{font:14px/1.45 var(--u)}
+.out-resumen{border-top:1px solid var(--line);padding-top:12px;display:grid;gap:8px}.out-resumen p{font:17px/1.6 var(--s);overflow-wrap:anywhere}.out-resumen p.cua-chico{font:14px/1.45 var(--u)}
 .out-modo{display:grid;gap:8px}.out-modo p.cua-chico{margin-bottom:10px}
 .out-sugerido textarea{border-style:dashed;color:var(--soft)}

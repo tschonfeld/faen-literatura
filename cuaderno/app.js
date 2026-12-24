@@ -6,6 +6,7 @@ import { crearApuntes, desdeEnlace, direccion } from "./base/apuntes.js";
 import { crearGoogle } from "./sitio/google.js";
 import * as cuaderno from "./cuaderno/cuaderno.js";
 import { pasarADoc } from "./cuaderno/pasar.js";
+import { dibujo } from "./cuaderno/hojas.js";
 import * as constelacion from "./constelacion/constelacion.js";
 
 const $ = s => document.querySelector(s);
@@ -28,7 +29,7 @@ function mostrar() {
   if (Date.now() - horaAviso > 300) $("#aviso").hidden = true;
   const h = location.hash.slice(1), m = h.match(/^(texto|desarrollar|outline)-(.+)$/), sec = h === "constelacion" ? h : "cuaderno", v = $("#vista");
   desmontar(); v.onclick = v.oninput = v.onchange = null; v.replaceChildren(); v.scrollTop = 0;
-  $("#secciones").innerHTML = SECCIONES.map(([k, n]) => `<a href="#${k}"${k === sec ? ' aria-current="page"' : ""}>${n}</a>`).join("");
+  $("#secciones").innerHTML = SECCIONES.map(([k, n]) => `<a href="#${k}"${k === sec ? ' aria-current="page"' : ""}>${k === sec ? "" : dibujo(k === "cuaderno" ? "volver" : "mapa")}<span>${n}</span></a>`).join("");
   desmontar = sec === "constelacion" ? constelacion.montar(v, almacen, { abrir }) : cuaderno.montar(v, almacen, { abrir, avisar, ia: p => ia ? ia(p) : Promise.reject(new Error("sin IA")), ruta: m ? [m[1], m[2]] : ["lista"], aDocs, apuntes, conIa: !!ia });
 }
 
@@ -40,7 +41,8 @@ const pintarEstado = () => {
   const suelto = google?.disponible() && !google.vigente() && e !== "sin-espacio", antes = google?.conectado();
   if (google && e === "al-dia") l = `Todo está guardado acá y en una copia privada en tu Drive${google.correo() ? ` (${google.correo()})` : ""}, que solo lee esta herramienta.`;
   if (suelto) [c, l] = antes ? ["Falta copiar", "Está guardado en este dispositivo. Para copiarlo a tu Drive, volvé a conectarlo."] : ["Solo acá", "Lo que escribís queda guardado en este dispositivo. Si lo conectás con tu Drive, también aparece en la compu."];
-  $("#estado").textContent = c; $("#copia-estado").textContent = l;
+  document.body.dataset.estado = suelto ? "suelto" : e;
+  $("#estado").innerHTML = `<span></span>${dibujo("mas")}`; $("#estado span").textContent = c === "Guardado" ? "" : c; $("#estado").setAttribute("aria-label", "Copia y Drive: " + c); $("#copia-estado").textContent = l;
   $("#drive").hidden = !suelto; $("#drive").textContent = antes ? "Volver a conectar con mi Drive" : "Conectar con mi Drive";
   $("#instalar").hidden = !pedirInstalar;
 };
