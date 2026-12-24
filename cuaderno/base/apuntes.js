@@ -32,7 +32,11 @@ export function textoDe(t, { sinPunteo = false } = {}) {
 }
 // Lo que se pegaba antes de que existiera `apuntesTexto`.
 const pegadoDe = t => t.apuntesTexto ?? (t.nota || t.cuerpo || t.titulo || "").trim();
-export const docDe = (t, docs) => docs[new Date(t.creado).getFullYear()] || "";
+// El cuaderno de 2026 se cerró el 24/12/2026: lo que todavía no se pegó va a enero de 2027. Lo que ya está pegado sigue en su lugar.
+const CICLO = new Date(2027, 0, 1);
+const lugarDe = t => String(t.apuntes || "").match(/\/d\/([\w-]+)\/edit\?tab=([\w.-]+)/)?.slice(1) || [];
+const fechaDe = t => { const f = new Date(t.creado); return f < CICLO && !lugarDe(t).length ? CICLO : f; };
+export const docDe = (t, docs) => { const [id] = lugarDe(t); return Object.values(docs).includes(id) ? id : docs[fechaDe(t).getFullYear()] || ""; };
 
 // Las pestañas se llaman a veces por el mes («ABRIL») y a veces por el número («DIEZ»).
 export function pestanaDelMes(doc, fecha) {
@@ -138,8 +142,9 @@ export function pedidosSumar(tab, id, nuevo, viejo = "", completo = nuevo) {
 // Con `insistir`, porque la persona lo pidió, una nota cambiada a mano recibe lo que falta, y una borrada se vuelve a pegar.
 export async function pegar(t, docId, pedir, viejo, insistir = false) {
   for (let intento = 0; ; intento++) {
-    const doc = await pedir(`${API}${docId}?includeTabsContent=true&fields=${encodeURIComponent(CAMPOS)}`), tab = pestanaDelMes(doc, t.creado);
-    if (!tab) throw Object.assign(new Error("Sin pestaña del mes"), { mostrar: `No encontré la pestaña de ${MESES[new Date(t.creado).getMonth()]} en tu Doc de Apuntes.` });
+    const doc = await pedir(`${API}${docId}?includeTabsContent=true&fields=${encodeURIComponent(CAMPOS)}`), [donde, cual] = lugarDe(t);
+    const tab = donde === docId && doc.tabs?.find(x => x.tabProperties.tabId === cual) || pestanaDelMes(doc, fechaDe(t));
+    if (!tab) throw Object.assign(new Error("Sin pestaña del mes"), { mostrar: `No encontré la pestaña de ${MESES[fechaDe(t).getMonth()]} en tu Doc de Apuntes.` });
     const enlace = `${direccion(docId)}?tab=${tab.tabProperties.tabId}`;
     const nuevo = textoDe(t), primera = viejo === undefined || Array.isArray(viejo), ya = primera && yaPegada(tab, t.id);
     const sumar = () => pedidosSumar(tab, t.id, textoDe(t, { sinPunteo: true }), [].concat(viejo || []).join("\n"), nuevo);
