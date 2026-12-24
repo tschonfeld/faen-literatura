@@ -19,5 +19,5 @@ textarea{resize:vertical}label{display:grid;gap:4px;font-size:15px}
 @media(max-width:379px){body:not([data-estado=al-dia]) .sitio nav a:not([aria-current]) span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
 main{overflow:hidden auto;outline:0;min-height:0}
 #aviso{position:fixed;z-index:5;left:50%;bottom:16px;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:8px;display:flex;gap:14px;align-items:center}
-#aviso{flex-wrap:wrap;gap:8px 14px}#aviso span{flex:1 1 150px}#aviso button{flex:0 1 auto}
+#aviso{flex-wrap:wrap;gap:8px 14px}#aviso span{flex:1 1 auto}#aviso button{flex:0 1 auto}
 dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:22px;width:min(480px,calc(100vw - 32px))}dialog[open]{display:grid;gap:14px}dialog::backdrop{background:#16121fb0}
