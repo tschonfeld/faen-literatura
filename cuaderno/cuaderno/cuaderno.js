@@ -1,11 +1,12 @@
 import { nombre, contarPalabras, ESTADOS, SECCIONES } from "../base/modelo.js";
 import { achicar } from "../base/fotos.js";
-import { DIA, preguntar, ultimaFrase, masCercano } from "./preguntas.js";
+import { DIA, preguntar, masCercano } from "./preguntas.js";
 import { paraSeguir } from "./seguir.js";
 import { sugerencias } from "../constelacion/cruces.js";
 import { armar, sumar } from "./borrador.js";
 import { montarOutline, acompanar } from "./outline_vista.js";
 import { pasarADoc } from "./pasar.js";
+import { hojas, dibujo, cabecera } from "./hojas.js";
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const ESTADO = { idea: "Idea", borrador: "Borrador", listo: "Listo para subir", publicado: "Publicado" };
@@ -43,43 +44,44 @@ export function montar(raiz, almacen, { abrir, avisar, ia, ruta, aDocs, apuntes,
 }
 
 function montarLista(raiz, almacen, { avisar, apuntes }) {
-  let q = dia() % DIA.length, propuesta = 0, fotos = JSON.parse(recordar("faen.fotos") || "[]"), ver = "todo", busca = "", soltarFotos = () => {}, ocupado = false;
-  raiz.innerHTML = `<div class="cuaderno"><form class="cua-captura"><label for="cua-nota"><span id="cua-dia"></span><textarea id="cua-nota" rows="2" placeholder="Anotá una idea, una frase, un enlace…"></textarea></label>
-    <div class="cua-fotos" hidden></div><div class="fila"><button class="p">Guardar</button><span class="cua-archivo">Fotos<input type="file" accept="image/*" multiple aria-label="Agregar fotos"></span><button type="button" data-h="otra">Otra pregunta</button><button type="button" data-h="outline">Armar outline</button></div></form>
-    <section class="cua-retomar" hidden></section>
-    <section class="cua-cosas"><div class="cua-filtros" hidden><input type="search" aria-label="Buscar" placeholder="Buscar"><select aria-label="Qué mostrar"></select></div><ul class="cua-lista"></ul></section></div>`;
+  let q = dia() % DIA.length, fotos = JSON.parse(recordar("faen.fotos") || "[]"), ver = "todo", busca = "", soltarFotos = () => {}, ocupado = false;
+  raiz.innerHTML = `<div class="cuaderno"><section class="cua-cosas"><button class="cua-retomar" hidden></button>
+    <div class="cua-filtros" hidden><div role="group" aria-label="Qué mostrar">${[["todo", "Todo"], ["idea", "Ideas"], ["borrador", "Borradores"], ["listo", "Listos"], ["publicado", "Publicados"]].map(([k, n]) => `<button data-h="ver" data-ver="${k}">${n}</button>`).join("")}</div><button class="cua-ic" data-h="buscar" aria-label="Buscar">${dibujo("buscar")}</button></div>
+    <div class="cua-buscar" hidden><input type="search" aria-label="Buscar" placeholder="Buscar"><button data-h="nobuscar">Cerrar</button></div><ul class="cua-lista"></ul></section>
+    <form class="cua-captura"><button type="button" class="cua-dia" data-h="otra" aria-describedby="cua-dia-ayuda"></button><span id="cua-dia-ayuda" hidden>Tocá para cambiar la pregunta</span><div class="cua-fotos" hidden></div>
+    <div class="cua-anotar"><span class="cua-archivo cua-ic">${dibujo("foto")}<input type="file" accept="image/*" multiple aria-label="Agregar fotos"></span><textarea id="cua-nota" rows="1" aria-label="Anotar una idea" placeholder="Anotá una idea…"></textarea><button class="p cua-ic" aria-label="Guardar">${dibujo("guardar")}</button></div></form></div>`;
   const $ = s => raiz.querySelector(s), nota = $("#cua-nota");
   nota.value = recordar("faen.nota");
-  const pintarDia = () => { $("#cua-dia").textContent = DIA[q]; };
+  const pintarDia = () => { $(".cua-dia").textContent = DIA[q]; };
   function pintar() {
     const todos = almacen.listar(), b = plano(busca.trim());
     const L = todos.filter(t => (ver === "todo" || t.estado === ver) && (!b || plano([t.titulo, t.nota, t.cuerpo, t.tema].join(" ")).includes(b)));
-    $(".cua-filtros").hidden = todos.length < 2;
-    $("select").innerHTML = [["todo", `Todo (${todos.length})`], ...ESTADOS.map(e => [e, `${{ idea: "Ideas", borrador: "Borradores", listo: "Listos para subir", publicado: "Publicados" }[e]} (${todos.filter(t => t.estado === e).length})`])].map(([v, n]) => `<option value="${v}"${v === ver ? " selected" : ""}>${n}</option>`).join("");
-    $(".cua-lista").innerHTML = L.map(t => { const p = contarPalabras(t.cuerpo), f = t.fotos.length, medio = t.enCurso?.antes;
-      return `<li><a href="#texto-${esc(t.id)}">${esc(nombre(t))}<small>${[ESTADO[t.estado], p && `${p} ${p === 1 ? "palabra" : "palabras"}`, f && `${f} ${f === 1 ? "foto" : "fotos"}`, t.outline && "con outline", segura(t.apuntes) && "en Apuntes"].filter(Boolean).join(", ")}</small></a>${t.estado === "idea" ? `<button data-h="desarrollar" data-id="${esc(t.id)}">${medio ? "Seguir desarrollando" : "Desarrollar"}</button>` : ""}</li>`; }).join("")
+    $(".cua-filtros").hidden = todos.length < 2 || !$(".cua-buscar").hidden;
+    for (const x of raiz.querySelectorAll("[data-ver]")) x.setAttribute("aria-pressed", x.dataset.ver === ver);
+    $(".cua-lista").innerHTML = L.map(t => { const p = contarPalabras(t.cuerpo), f = t.fotos.length;
+      return `<li><a href="#texto-${esc(t.id)}"><span>${esc(nombre(t))}</span><small>${[t.enCurso?.antes ? "Idea a medio desarrollar" : ESTADO[t.estado], p && `${p} ${p === 1 ? "palabra" : "palabras"}`, f && `${f} ${f === 1 ? "foto" : "fotos"}`, t.outline && "con outline", segura(t.apuntes) && "en Apuntes"].filter(Boolean).join(", ")}</small></a></li>`; }).join("")
       || `<li class="cua-vacio">${todos.length ? "Nada coincide con lo que buscás." : "Todavía no hay nada anotado. Alcanza con una línea: después, cuatro preguntas la convierten en un primer borrador."}</li>`;
-    const P = paraSeguir(todos, dia()), r = P[propuesta % P.length], c = $(".cua-retomar"); c.hidden = !r;
-    if (r) { const t = r.texto, u = ultimaFrase(t.cuerpo), desarrollo = t.enCurso?.antes && !t.enCurso?.traba?.respuesta?.trim();
-      const [de, boton] = { medias: ["Quedó a medias", desarrollo ? "Seguir con las preguntas" : "Seguir escribiendo"], borrador: ["Un borrador sin terminar", "Seguir escribiendo"], listo: ["Listo para subir", "Abrir"], idea: [`La anotaste ${hace(t.creado)}`, "Desarrollar esta idea"] }[r.tipo];
-      c.innerHTML = `<h2>Para seguir hoy</h2><div><p class="cua-chico">${de}</p><p>${esc(nombre(t))}</p>${r.tipo !== "idea" && u && u !== nombre(t) ? `<p class="cua-chico">Lo último que escribiste: «${esc(u)}»</p>` : ""}</div><button class="p" data-h="${r.tipo === "idea" || r.tipo === "medias" && desarrollo ? "desarrollar" : "abrir"}" data-id="${esc(t.id)}">${boton}</button>${P.length > 1 ? '<button data-h="proxima">Mostrar otro</button>' : ""}`; }
+    const r = paraSeguir(todos, dia())[0], c = $(".cua-retomar"); c.hidden = !r;
+    if (r) { const t = r.texto, desarrollo = r.tipo === "idea" || r.tipo === "medias" && t.enCurso?.antes && !t.enCurso?.traba?.respuesta?.trim();
+      c.dataset.h = desarrollo ? "desarrollar" : "abrir"; c.dataset.id = t.id;
+      c.innerHTML = `<small>Para seguir hoy: ${{ medias: "quedó a medias", borrador: "un borrador sin terminar", listo: "listo para subir", idea: `la anotaste ${hace(t.creado)}` }[r.tipo]}</small><span>${esc(nombre(t))}</span>`; }
   }
   const pintarFotos = () => { recordar("faen.fotos", JSON.stringify(fotos)); soltarFotos(); const c = $(".cua-captura .cua-fotos"); c.hidden = !fotos.length; soltarFotos = verFotos(c, almacen, fotos, true); };
   raiz.onclick = e => { const b = e.target.closest("[data-h]"); if (!b) return;
     if (b.dataset.h === "otra") { q = (q + 1) % DIA.length; pintarDia(); }
     if (b.dataset.h === "desarrollar") location.hash = "desarrollar-" + b.dataset.id;
-    if (b.dataset.h === "outline") { const t = guardarIdea(); if (t) location.hash = "outline-" + t.id; }
     if (b.dataset.h === "abrir") location.hash = "texto-" + b.dataset.id;
-    if (b.dataset.h === "proxima") { propuesta++; pintar(); $("[data-h=proxima]")?.focus(); }
+    if (b.dataset.h === "ver") { ver = b.dataset.ver; pintar(); }
+    if (b.dataset.h === "buscar") { $(".cua-buscar").hidden = false; pintar(); $("[type=search]").focus(); }
+    if (b.dataset.h === "nobuscar") { $(".cua-buscar").hidden = true; $("[type=search]").value = busca = ""; pintar(); $("[data-h=buscar]").focus(); }
     if (b.dataset.h === "sacar-foto") { fotos = fotos.filter(f => f.id !== b.dataset.id); pintarFotos(); } };
   raiz.oninput = e => { if (e.target === nota) recordar("faen.nota", nota.value); if (e.target.type === "search") { busca = e.target.value; pintar(); } };
   raiz.onchange = async e => {
-    if (e.target.matches("select")) { ver = e.target.value; pintar(); }
     if (e.target.type === "file") { const a = [...e.target.files]; e.target.value = ""; ocupado = true; $(".cua-captura .p").disabled = true; fotos.push(...await leerFotos(a, almacen, avisar)); recordar("faen.fotos", JSON.stringify(fotos)); ocupado = false; if (!raiz.contains(nota)) return; $(".cua-captura .p").disabled = false; pintarFotos(); } };
   function guardarIdea() { const v = nota.value.trim();
     if (ocupado) return; if (!v && !fotos.length) return nota.focus();
     const t = almacen.crear({ nota: v, fotos }); apuntes?.guardada(t); nota.value = ""; recordar("faen.nota", ""); fotos = []; pintarFotos(); return t; }
-  $("form").onsubmit = e => { e.preventDefault(); const t = guardarIdea(); if (!t) return;
+  $("form").onsubmit = e => { e.preventDefault(); const t = guardarIdea(); if (!t) return; raiz.scrollTop = 0;
     avisar("Idea guardada.", { texto: "Desarrollar", hacer: () => { location.hash = "desarrollar-" + t.id; } }); };
   pintarDia(); pintar(); if (fotos.length) pintarFotos();
   const baja = almacen.suscribir(pintar);
@@ -90,9 +92,9 @@ function montarDesarrollo(raiz, almacen, { abrir, avisar, ia, id }) {
   const t0 = almacen.obtener(id); if (!t0) return noEsta(raiz, almacen, id);
   let c = structuredClone(t0.enCurso?.antes) || { k: 0, pasos: [{}, {}, {}, {}] }, turno = 0;
   const guardar = () => { const t = almacen.obtener(id); if (t) almacen.cambiar(id, { enCurso: { ...EN_CURSO, ...t.enCurso, antes: structuredClone(c) } }); };
-  raiz.innerHTML = `<div class="cua-desarrollar"><a class="cua-volver" href="#cuaderno">Volver al cuaderno</a><p class="cua-nota">${esc(t0.nota || nombre(t0))}</p><div class="cua-fotos"></div>
-    <div><div class="cua-avance" aria-hidden="true"></div><p class="cua-chico"></p></div><h1 class="cua-pregunta" aria-live="polite"></h1>
-    <textarea id="cua-resp" aria-label="Tu respuesta" placeholder="Escribí sin corregir."></textarea><button class="p" data-h="seguir"></button><div class="fila"><button data-h="atras">Anterior</button><button data-h="otra">Otra pregunta</button><button data-h="saltear">Saltear</button></div><button class="cua-ya" data-h="ya" hidden>Ya puedo escribir</button></div>`;
+  raiz.innerHTML = `<div class="cua-desarrollar"><div class="cua-top"><a class="cua-ic" href="#cuaderno" aria-label="Volver al cuaderno">${dibujo("volver")}</a><p class="cua-chico"></p></div><p class="cua-nota">${esc(t0.nota || nombre(t0))}</p><div class="cua-fotos"></div>
+    <div class="cua-avance" aria-hidden="true"></div><h1 class="cua-pregunta" aria-live="polite"></h1>
+    <textarea id="cua-resp" aria-label="Tu respuesta" placeholder="Escribí sin corregir."></textarea><button class="p" data-h="seguir"></button><div class="cua-suaves"><button data-h="atras">Anterior</button><button data-h="otra">Otra pregunta</button><button data-h="saltear">Saltear</button></div><button class="cua-ya" data-h="ya" hidden>Ya puedo escribir</button></div>`;
   const $ = s => raiz.querySelector(s), resp = $("textarea"), soltar = verFotos($(".cua-fotos"), almacen, t0.fotos);
   // Con una respuesta alcanza para armar el borrador: no hace falta pasar por las cuatro.
   const pintarYa = () => { $("[data-h=ya]").hidden = c.k === 3 || !c.pasos.some(x => x.respuesta?.trim()); };
@@ -143,24 +145,27 @@ function noEsta(raiz, almacen, id) {
 function montarTexto(raiz, almacen, { avisar, ia, id, aDocs, apuntes }) {
   const t0 = almacen.obtener(id); if (!t0) return noEsta(raiz, almacen, id);
   let cursor = t0.cuerpo.length, soltarFotos = () => {}, clavesFotos = null, turno = 0, traba = structuredClone(t0.enCurso?.traba) || null, sugeridas = "", vistas = { traba: [], cierre: [] };
-  raiz.innerHTML = `<div class="cua-texto"><div class="cua-hoja"><a class="cua-volver" href="#cuaderno">Volver al cuaderno</a>
-    <input id="cua-titulo" aria-label="Título" placeholder="Título"><p class="cua-nota" id="cua-origen"></p><p class="cua-endoc" id="cua-endoc" hidden></p>
-    <textarea class="cua-cuerpo" id="cua-cuerpo" aria-label="Texto" placeholder="Escribí acá."></textarea><p class="cua-chico" id="cua-palabras"></p><div class="cua-fotos"></div></div>
-    <div class="cua-lado"><section class="cua-traba"></section>
-    <section class="cua-bloque cua-guia"></section>
-    <section class="cua-bloque"><span class="cua-archivo">Agregar fotos<input type="file" accept="image/*" multiple aria-label="Agregar fotos"></span><div id="cua-docs" class="cua-unidos"></div><div id="cua-apuntes" class="cua-unidos"></div></section>
-    <section class="cua-bloque"><label>Estado<select id="cua-estado">${ESTADOS.map(e => `<option value="${e}">${ESTADO[e]}</option>`).join("")}</select></label><label>Sección del blog<select id="cua-seccion"><option value="">Sin elegir</option>${SECCIONES.map(s => `<option>${esc(s)}</option>`).join("")}</select></label></section>
-    <section class="cua-bloque"><h2>Se conecta con</h2><div class="cua-unidos" id="cua-unidos"></div><div id="cua-sugeridas" class="cua-unidos"></div><label>Conectar con otro texto<select id="cua-conectar"></select></label></section>
-    <section class="cua-bloque"><button data-h="borrar">Borrar este texto</button></section></div></div>`;
+  raiz.innerHTML = `<div class="cua-texto"><div class="cua-top"><a class="cua-ic" href="#cuaderno" aria-label="Volver al cuaderno">${dibujo("volver")}</a><p class="cua-chico" id="cua-palabras"></p><button class="cua-ic cua-angosto" data-abre="datos" aria-label="Más sobre este texto">${dibujo("mas")}</button></div>
+    <div class="cua-hoja"><input id="cua-titulo" aria-label="Título" placeholder="Título"><p class="cua-nota" id="cua-origen"></p><p class="cua-endoc" id="cua-endoc" hidden></p>
+    <textarea class="cua-cuerpo" id="cua-cuerpo" aria-label="Texto" placeholder="Escribí acá."></textarea><div class="cua-fotos"></div></div>
+    <div class="cua-velo" hidden></div><div class="cua-lado"><section class="cua-bloque" data-hoja="traba">${cabecera("Una pregunta")}<div class="cua-traba"></div></section>
+    <section class="cua-bloque" data-hoja="guia">${cabecera("Outline")}<div class="cua-guia"></div></section>
+    <section class="cua-bloque" data-hoja="enviar">${cabecera("Enviar")}<div id="cua-apuntes" class="cua-unidos"></div><div id="cua-docs" class="cua-unidos"></div></section>
+    <section class="cua-bloque" data-hoja="datos">${cabecera("Este texto")}<label class="cua-dato">Estado<select id="cua-estado">${ESTADOS.map(e => `<option value="${e}">${ESTADO[e]}</option>`).join("")}</select></label><label class="cua-dato">Sección del blog<select id="cua-seccion"><option value="">Sin elegir</option>${SECCIONES.map(s => `<option>${esc(s)}</option>`).join("")}</select></label>
+    <span class="cua-archivo">Agregar fotos<input type="file" accept="image/*" multiple aria-label="Agregar fotos"></span>
+    <h3>Se conecta con</h3><div class="cua-unidos" id="cua-unidos"></div><div id="cua-sugeridas" class="cua-unidos"></div><label>Conectar con otro texto<select id="cua-conectar"></select></label>
+    <button data-h="borrar">Borrar este texto</button></section></div>
+    <div class="cua-barra cua-angosto"><button data-h="trabar">${dibujo("pregunta")}<span></span></button><button data-h="guia">${dibujo("outline")}Outline</button><button data-abre="enviar">${dibujo("enviar")}Enviar</button></div></div>`;
   const $ = s => raiz.querySelector(s), titulo = $("#cua-titulo"), cuerpo = $("#cua-cuerpo");
   const poner = (el, v) => { if (el.value !== v) { const { selectionStart: a, selectionEnd: b } = el, foco = document.activeElement === el; el.value = v; if (foco) el.setSelectionRange(a, b); } };
   const guardarTraba = () => { const t = almacen.obtener(id); if (t) almacen.cambiar(id, { enCurso: { ...EN_CURSO, ...t.enCurso, traba: traba && structuredClone(traba) } }); };
-  const guia = acompanar($(".cua-guia"), almacen, { id, avisar });
+  const menu = hojas($(".cua-texto")), guia = acompanar($(".cua-guia"), almacen, { id, avisar });
   function pintar() {
     const t = almacen.obtener(id); if (!t) return;
     guia(t); poner(titulo, t.titulo); poner(cuerpo, t.cuerpo); titulo.placeholder = t.cuerpo || t.nota ? nombre({ ...t, titulo: "" }) : "Título";
     const o = [t.pregunta, t.cuerpo.includes(t.nota) ? "" : t.nota].filter(Boolean).join("\n"); $("#cua-origen").textContent = o; $("#cua-origen").hidden = !o;
     const p = contarPalabras(t.cuerpo); $("#cua-palabras").textContent = `${p} ${p === 1 ? "palabra" : "palabras"}`;
+    $("[data-h=trabar] span").textContent = t.cuerpo.trim() ? "Me trabé" : "Desarrollar";
     $("#cua-estado").value = t.estado;
     const s = $("#cua-seccion"); if (t.seccion && ![...s.options].some(x => x.value === t.seccion)) s.add(new Option(t.seccion)); s.value = t.seccion;
     const k = JSON.stringify(t.fotos); if (k !== clavesFotos) { clavesFotos = k; soltarFotos(); soltarFotos = verFotos($(".cua-fotos"), almacen, t.fotos, true); }
@@ -180,10 +185,13 @@ function montarTexto(raiz, almacen, { avisar, ia, id, aDocs, apuntes }) {
   function pintarTraba(pensando) {
     const t = almacen.obtener(id), c = $(".cua-traba");
     if (pensando) { c.innerHTML = '<p class="cua-pregunta" role="status">Pensando una pregunta…</p>'; return; }
-    c.innerHTML = traba ? `<p class="cua-pregunta" aria-live="polite">${esc(traba.pregunta)}</p><textarea id="cua-traba" rows="4" aria-label="Tu respuesta" placeholder="Respondé sin corregir.">${esc(traba.respuesta)}</textarea><button class="p" data-h="sumar">${traba.momento === "cierre" ? "Sumar al final" : "Sumar al texto"}</button><div class="fila"><button data-h="otra">Otra pregunta</button><button data-h="cerrar">Cerrar</button></div>`
+    c.innerHTML = traba ? `<p class="cua-pregunta" aria-live="polite">${esc(traba.pregunta)}</p><textarea id="cua-traba" rows="4" aria-label="Tu respuesta" placeholder="Respondé sin corregir.">${esc(traba.respuesta)}</textarea><button class="p" data-h="sumar">${traba.momento === "cierre" ? "Sumar al final" : "Sumar al texto"}</button><div class="cua-suaves"><button data-h="otra">Otra pregunta</button>${traba.momento === "cierre" ? "" : `<button data-h="cerrarlo"${contarPalabras(t.cuerpo) < LARGO ? " hidden" : ""}>Ayudame a cerrarlo</button>`}<button class="cua-ancho" data-h="cerrar">Cerrar</button></div>`
       : `<div class="fila"><button class="p" data-h="trabe">Me trabé</button><button data-h="cerrarlo"${contarPalabras(t.cuerpo) < LARGO ? " hidden" : ""}>Ayudame a cerrarlo</button></div>${t.estado === "idea" || !t.cuerpo.trim() ? '<button data-h="desarrollar">Desarrollar con preguntas</button>' : ""}<p class="cua-chico">Te hago una pregunta sobre lo que estás escribiendo.</p>`;
   }
   const hacer = {
+    // La barra de abajo: una pregunta si ya hay texto; si no, las cuatro para arrancar.
+    trabar() { if (!almacen.obtener(id).cuerpo.trim()) return hacer.desarrollar(); menu.abrir("traba"); if (!traba) hacer.trabe(); },
+    guia() { if (almacen.obtener(id).outline) menu.abrir("guia"); else location.hash = "outline-" + id; },
     trabe: () => hacer.preguntar("traba"),
     cerrarlo: () => hacer.preguntar("cierre"),
     otra: () => hacer.preguntar(traba?.momento || "traba"),
@@ -193,7 +201,7 @@ function montarTexto(raiz, almacen, { avisar, ia, id, aDocs, apuntes }) {
       if (mio !== turno) return; vistas[momento] = [...hechas, p].slice(-12); traba = { pregunta: p, respuesta: antes, vistas: vistas[momento], momento }; guardarTraba(); pintarTraba(); $("#cua-traba").focus(); },
     sumar() { const r = traba.respuesta.trim(); if (!r) return $("#cua-traba").focus(); const t = almacen.obtener(id), previo = { cuerpo: t.cuerpo, respuestas: t.respuestas, estado: t.estado };
       const momento = traba.momento || "traba", nuevo = sumar(t.cuerpo, r, momento === "cierre" ? undefined : cursor), pregunta = traba.pregunta; traba = null;
-      almacen.cambiar(id, { cuerpo: nuevo, estado: t.estado === "idea" ? "borrador" : t.estado, respuestas: [...t.respuestas, { pregunta, respuesta: r, momento }], enCurso: { ...EN_CURSO, ...t.enCurso, traba: null } }); pintarTraba();
+      almacen.cambiar(id, { cuerpo: nuevo, estado: t.estado === "idea" ? "borrador" : t.estado, respuestas: [...t.respuestas, { pregunta, respuesta: r, momento }], enCurso: { ...EN_CURSO, ...t.enCurso, traba: null } }); pintarTraba(); menu.cerrar();
       avisar("Sumado al texto.", { texto: "Deshacer", hacer: () => { if (almacen.obtener(id)?.cuerpo === nuevo) almacen.cambiar(id, previo); else avisar("Ya cambiaste el texto. Sacalo a mano para no perder lo nuevo."); } }); },
     cerrar() { turno++; traba = null; guardarTraba(); pintarTraba(); },
     desarrollar() { location.hash = "desarrollar-" + id; },
@@ -201,8 +209,8 @@ function montarTexto(raiz, almacen, { avisar, ia, id, aDocs, apuntes }) {
     desunir(b) { const c = almacen.conexiones().find(x => x.id === b.dataset.id); if (!c) return; almacen.desconectar(c.id); avisar("Conexión quitada.", { texto: "Deshacer", hacer: () => almacen.conectar(c.a, c.b, c.motivo) }); },
     unir(b) { const c = almacen.conectar(id, b.dataset.id, ""); avisar("Conectados.", { texto: "Deshacer", hacer: () => almacen.desconectar(c.id) }); },
     borrar() { const volver = almacen.borrar(id); location.hash = "cuaderno"; avisar("Texto borrado.", { texto: "Deshacer", hacer: volver }); },
-    async apuntes(b) { b.disabled = true; await apuntes.pegar(id); b.disabled = false; },
-    async docs(b) { b.disabled = true; await pasarADoc({ almacen, aDocs, avisar, id }); b.disabled = false; },
+    async apuntes(b) { b.disabled = true; await apuntes.pegar(id); b.disabled = false; menu.cerrar(); },
+    async docs(b) { b.disabled = true; await pasarADoc({ almacen, aDocs, avisar, id }); b.disabled = false; menu.cerrar(); },
   };
   raiz.onclick = e => { const b = e.target.closest("[data-h]"); if (b) hacer[b.dataset.h](b); };
   raiz.oninput = e => {
@@ -215,7 +223,7 @@ function montarTexto(raiz, almacen, { avisar, ia, id, aDocs, apuntes }) {
       if (v === "listo" && !segura(t.doc) && t.cuerpo.trim()) avisar("Para publicarlo, pasalo a Google Docs y usá Margen en la compu.", { texto: $("[data-h=docs]").textContent, hacer: () => $("[data-h=docs]")?.click() }); } if (e.target.id === "cua-seccion") almacen.cambiar(id, { seccion: v });
     if (e.target.id === "cua-conectar" && v) { e.target.blur(); almacen.conectar(id, v, ""); }
     if (e.target.type === "file") { const a = [...e.target.files]; e.target.value = ""; const F = await leerFotos(a, almacen, avisar), t = almacen.obtener(id); if (F.length && t) almacen.cambiar(id, { fotos: [...t.fotos, ...F] }); } };
-  pintar(); pintarTraba();
+  pintar(); pintarTraba(); if (traba?.respuesta?.trim()) menu.abrir("traba");
   const baja = almacen.suscribir(pintar);
-  return () => { turno++; baja(); soltarFotos(); };
+  return () => { turno++; menu.cerrar(); baja(); soltarFotos(); };
 }
