@@ -32,11 +32,13 @@ export function textoDe(t, { sinPunteo = false } = {}) {
 }
 // Lo que se pegaba antes de que existiera `apuntesTexto`.
 const pegadoDe = t => t.apuntesTexto ?? (t.nota || t.cuerpo || t.titulo || "").trim();
-// El cuaderno de 2026 se cerró el 24/12/2026: lo que todavía no se pegó va a enero de 2027. Lo que ya está pegado sigue en su lugar.
-const CICLO = new Date(2027, 0, 1);
+// Thomas cerró el cuaderno de 2026 el 24/12/2026: ahí no se escribe más. Lo que se anotó antes y todavía no se pegó, o se sigue
+// escribiendo después, va entero a enero de 2027. Lo que ya estaba pegado y no cambia, queda como está.
+const CICLO = new Date(2027, 0, 1), CIERRE = "2026-12-24T20:58:00.000Z";
 const lugarDe = t => String(t.apuntes || "").match(/\/d\/([\w-]+)\/edit\?tab=([\w.-]+)/)?.slice(1) || [];
-const fechaDe = t => { const f = new Date(t.creado); return f < CICLO && !lugarDe(t).length ? CICLO : f; };
-export const docDe = (t, docs) => { const [id] = lugarDe(t); return Object.values(docs).includes(id) ? id : docs[fechaDe(t).getFullYear()] || ""; };
+const fechaDe = t => { const f = new Date(t.creado); return f < CICLO ? CICLO : f; };
+export const docDe = (t, docs) => docs[fechaDe(t).getFullYear()] || "";
+const cerrada = (t, docs) => !!lugarDe(t)[0] && Object.entries(docs).some(([a, id]) => a < CICLO.getFullYear() && id === lugarDe(t)[0]);
 
 // Las pestañas se llaman a veces por el mes («ABRIL») y a veces por el número («DIEZ»).
 export function pestanaDelMes(doc, fecha) {
@@ -142,8 +144,7 @@ export function pedidosSumar(tab, id, nuevo, viejo = "", completo = nuevo) {
 // Con `insistir`, porque la persona lo pidió, una nota cambiada a mano recibe lo que falta, y una borrada se vuelve a pegar.
 export async function pegar(t, docId, pedir, viejo, insistir = false) {
   for (let intento = 0; ; intento++) {
-    const doc = await pedir(`${API}${docId}?includeTabsContent=true&fields=${encodeURIComponent(CAMPOS)}`), [donde, cual] = lugarDe(t);
-    const tab = donde === docId && doc.tabs?.find(x => x.tabProperties.tabId === cual) || pestanaDelMes(doc, fechaDe(t));
+    const doc = await pedir(`${API}${docId}?includeTabsContent=true&fields=${encodeURIComponent(CAMPOS)}`), tab = pestanaDelMes(doc, fechaDe(t));
     if (!tab) throw Object.assign(new Error("Sin pestaña del mes"), { mostrar: `No encontré la pestaña de ${MESES[fechaDe(t).getMonth()]} en tu Doc de Apuntes.` });
     const enlace = `${direccion(docId)}?tab=${tab.tabProperties.tabId}`;
     const nuevo = textoDe(t), primera = viejo === undefined || Array.isArray(viejo), ya = primera && yaPegada(tab, t.id);
@@ -169,7 +170,7 @@ export function crearApuntes({ almacen, docs, pedir, listo, conectar, avisar, au
   const cola = () => { try { return JSON.parse(ls.getItem(COLA)) || []; } catch { return []; } };
   const sacar = id => ls.setItem(COLA, JSON.stringify(cola().filter(x => x !== id)));
   const encolar = id => ls.setItem(COLA, JSON.stringify([...new Set([...cola(), id])]));
-  const una = async t => { const enlace = await pegar(t, docDe(t, docs()), pedir, t.apuntes ? pegadoDe(t) : enviada(t), true); almacen.anotar(t.id, { apuntes: enlace, apuntesTexto: textoDe(t) }); guardarEnviadas({ ...enviadas(), [t.id]: undefined }); return enlace; };
+  const una = async t => { const enlace = await pegar(t, docDe(t, docs()), pedir, t.apuntes && !cerrada(t, docs()) ? pegadoDe(t) : enviada(t), true); almacen.anotar(t.id, { apuntes: enlace, apuntesTexto: textoDe(t) }); guardarEnviadas({ ...enviadas(), [t.id]: undefined }); return enlace; };
   // Si la conexión se corta justo después de escribir, no se sabe si llegó: queda anotado qué se mandó.
   const enviadas = () => { try { return JSON.parse(ls.getItem(ENVIADAS)) || {}; } catch { return {}; } }, guardarEnviadas = e => ls.setItem(ENVIADAS, JSON.stringify(e));
   const enviada = t => { const antes = enviadas()[t.id] || []; guardarEnviadas({ ...enviadas(), [t.id]: [...new Set([...antes, textoDe(t)])] }); return antes; };
@@ -181,7 +182,8 @@ export function crearApuntes({ almacen, docs, pedir, listo, conectar, avisar, au
   // Una idea que Google rechaza queda para después y no frena a las demás; sin red o sin permiso, se corta.
   const seguir = e => { if (![400, 404].includes(e.status)) throw e; console.warn(e); };
   // La actualiza solo el dispositivo que la editó: si lo hicieran dos a la vez, el texto quedaría duplicado.
-  const cambiadas = () => !auto ? [] : almacen.listar().filter(t => t.apuntes && almacen.propio(t.id) && ["idea", "borrador"].includes(t.estado) && docDe(t, docs()) && textoDe(t) && textoDe(t) !== pegadoDe(t) && dejadas.get(t.id) !== textoDe(t));
+  const cambiadas = () => !auto ? [] : almacen.listar().filter(t => t.apuntes && almacen.propio(t.id) && ["idea", "borrador"].includes(t.estado) && docDe(t, docs()) && textoDe(t) && textoDe(t) !== pegadoDe(t) && dejadas.get(t.id) !== textoDe(t)
+    && (!cerrada(t, docs()) || Object.values(t.v || {}).some(m => m > CIERRE)));
 
   // La cola es de este dispositivo: lo que se anota sin conexión se pega cuando vuelve, y solo desde acá.
   async function vaciar() {
@@ -201,6 +203,7 @@ export function crearApuntes({ almacen, docs, pedir, listo, conectar, avisar, au
       for (const t of cambiadas()) {
         const texto = textoDe(t);
         try {
+          if (cerrada(t, docs())) { await una(t); continue; }
           if (await pegar(t, docDe(t, docs()), pedir, pegadoDe(t))) almacen.anotar(t.id, { apuntesTexto: texto });
           else avisarUna(t, "Esa nota cambió en el Doc de Apuntes. No la actualicé para no pisarla.");
         } catch (e) { if (e.mostrar) avisarUna(t, e.mostrar); else seguir(e); }
