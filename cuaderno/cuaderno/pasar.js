@@ -18,3 +18,17 @@ export async function pasarADoc({ almacen, aDocs, avisar, id, outline = false })
     avisar(e.mostrar || "No se pudo crear el Google Doc. Todo sigue acá.", { texto: "Copiar", hacer: () => copiar(listo).then(() => avisar("Copiado. Pegalo en un Google Doc."), () => avisar("Tampoco se pudo copiar. Todo sigue acá.")) });
   }
 }
+
+// En Windows también existe Compartir, pero Pegboard no aparece ahí: se copia.
+export const puedeCompartir = (n = navigator) => !!n.share && !/Windows/.test(n.userAgent);
+
+// Pegboard (app de notas, Android) recibe el título aparte y descarta lo que llega sin texto.
+export async function enviarANotas(t, avisar, n = navigator) {
+  const title = t.titulo.trim(), text = (t.cuerpo.trim() || t.nota.trim() || title);
+  if (puedeCompartir(n)) {
+    try { return await n.share({ title, text }); }
+    catch (e) { if (e.name === "AbortError") return; console.warn(e); }
+  }
+  try { await n.clipboard.writeText(title && title !== text ? `${title}\n\n${text}` : text); avisar("Copiado. Pegalo en una nota de Pegboard."); }
+  catch { avisar("No se pudo enviar ni copiar. Todo sigue acá."); }
+}

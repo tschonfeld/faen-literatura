@@ -5,7 +5,7 @@ import { paraSeguir } from "./seguir.js";
 import { sugerencias } from "../constelacion/cruces.js";
 import { armar, sumar } from "./borrador.js";
 import { montarOutline, acompanar } from "./outline_vista.js";
-import { pasarADoc } from "./pasar.js";
+import { pasarADoc, puedeCompartir, enviarANotas } from "./pasar.js";
 import { hojas, dibujo, cabecera } from "./hojas.js";
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -150,7 +150,7 @@ function montarTexto(raiz, almacen, { avisar, ia, id, aDocs, apuntes }) {
     <textarea class="cua-cuerpo" id="cua-cuerpo" aria-label="Texto" placeholder="Escribí acá."></textarea><div class="cua-fotos"></div></div>
     <div class="cua-velo" hidden></div><div class="cua-lado"><section class="cua-bloque" data-hoja="traba">${cabecera("Una pregunta")}<div class="cua-traba"></div></section>
     <section class="cua-bloque" data-hoja="guia">${cabecera("Outline")}<div class="cua-guia"></div></section>
-    <section class="cua-bloque" data-hoja="enviar">${cabecera("Enviar")}<div id="cua-apuntes" class="cua-unidos"></div><div id="cua-docs" class="cua-unidos"></div></section>
+    <section class="cua-bloque" data-hoja="enviar">${cabecera("Enviar")}<div id="cua-apuntes" class="cua-unidos"></div><div id="cua-docs" class="cua-unidos"></div><button data-h="notas">${puedeCompartir() ? "Enviar a Pegboard" : "Copiar para Pegboard"}</button></section>
     <section class="cua-bloque" data-hoja="datos">${cabecera("Este texto")}<label class="cua-dato">Estado<select id="cua-estado">${ESTADOS.map(e => `<option value="${e}">${ESTADO[e]}</option>`).join("")}</select></label><label class="cua-dato">Sección del blog<select id="cua-seccion"><option value="">Sin elegir</option>${SECCIONES.map(s => `<option>${esc(s)}</option>`).join("")}</select></label>
     <span class="cua-archivo">Agregar fotos<input type="file" accept="image/*" multiple aria-label="Agregar fotos"></span>
     <h3>Se conecta con</h3><div class="cua-unidos" id="cua-unidos"></div><div id="cua-sugeridas" class="cua-unidos"></div><label>Conectar con otro texto<select id="cua-conectar"></select></label>
@@ -180,6 +180,7 @@ function montarTexto(raiz, almacen, { avisar, ia, id, aDocs, apuntes }) {
     const cierra = $("[data-h=cerrarlo]"); if (cierra) cierra.hidden = p < LARGO;
     const ed = $("#cua-endoc"), enDoc = segura(t.doc) ? t.doc : ""; if (ed.dataset.v !== enDoc) { ed.dataset.v = enDoc; ed.hidden = !enDoc; ed.innerHTML = enDoc ? `Este texto ya está en Google Docs. Seguilo ahí: lo que cambies acá no pasa al Doc. <a href="${esc(enDoc)}" target="_blank" rel="noopener">Abrir el Doc</a>` : ""; }
     const d = $("#cua-docs"), clave = t.doc + (t.cuerpo.trim() ? 1 : 0); if (d.dataset.v !== clave) { d.dataset.v = clave; d.innerHTML = segura(t.doc) ? `<a href="${esc(t.doc)}" target="_blank" rel="noopener">Abrir el Google Doc</a>` : `<button data-h="docs"${t.cuerpo.trim() ? "" : " disabled"}>${aDocs.directo() ? "Crear un Doc aparte, para publicar" : "Copiar para Google Docs"}</button>`; }
+    $("[data-h=notas]").disabled = !(t.titulo + t.cuerpo + t.nota).trim();
     const ap = $("#cua-apuntes"), k2 = segura(t.apuntes) ? t.apuntes : apuntes?.puede(t) ? "pegar" : ""; if (ap.dataset.v !== k2) { ap.dataset.v = k2; ap.innerHTML = segura(k2) ? `<a href="${esc(k2)}" target="_blank" rel="noopener">Ver en Apuntes</a>` : k2 ? '<button data-h="apuntes">Pegar en Apuntes</button>' : ""; }
   }
   function pintarTraba(pensando) {
@@ -211,6 +212,7 @@ function montarTexto(raiz, almacen, { avisar, ia, id, aDocs, apuntes }) {
     borrar() { const volver = almacen.borrar(id); location.hash = "cuaderno"; avisar("Texto borrado.", { texto: "Deshacer", hacer: volver }); },
     async apuntes(b) { b.disabled = true; await apuntes.pegar(id); b.disabled = false; menu.cerrar(); },
     async docs(b) { b.disabled = true; await pasarADoc({ almacen, aDocs, avisar, id }); b.disabled = false; menu.cerrar(); },
+    async notas() { await enviarANotas(almacen.obtener(id), avisar); menu.cerrar(); },
   };
   raiz.onclick = e => { const b = e.target.closest("[data-h]"); if (b) hacer[b.dataset.h](b); };
   raiz.oninput = e => {
