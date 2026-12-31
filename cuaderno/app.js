@@ -4,6 +4,8 @@ import { remotoClaude } from "./base/remoto_claude.js";
 import { crearADocs } from "./base/docs.js";
 import { crearApuntes, desdeEnlace, direccion } from "./base/apuntes.js";
 import { crearGoogle } from "./sitio/google.js";
+import { nombre } from "./base/modelo.js";
+import { nombreCopia, descargar } from "./base/copia.js";
 import * as cuaderno from "./cuaderno/cuaderno.js";
 import { pasarADoc } from "./cuaderno/pasar.js";
 import { dibujo } from "./cuaderno/hojas.js";
@@ -27,10 +29,15 @@ const abrir = id => { location.hash = "texto-" + id; };
 function mostrar() {
   // Un aviso de la pantalla anterior taparía los botones; uno recién puesto, junto con el cambio, se queda.
   if (Date.now() - horaAviso > 300) $("#aviso").hidden = true;
+  // El atajo «Anotar una idea» es la lista con el cursor puesto; la dirección queda en #cuaderno para que Atrás no lo repita.
+  const anotar = location.hash === "#anotar"; if (anotar) { history.replaceState(null, "", "#cuaderno"); sessionStorage.setItem("faen.anotar", "1"); $("#copia").close(); }
   const h = location.hash.slice(1), m = h.match(/^(texto|desarrollar|outline)-(.+)$/), sec = h === "constelacion" ? h : "cuaderno", v = $("#vista");
   desmontar(); v.onclick = v.oninput = v.onchange = null; v.replaceChildren(); v.scrollTop = 0;
   $("#secciones").innerHTML = SECCIONES.map(([k, n]) => `<a href="#${k}"${k === sec ? ' aria-current="page"' : ""}>${k === sec ? "" : dibujo(k === "cuaderno" ? "volver" : "mapa")}<span>${n}</span></a>`).join("");
   desmontar = sec === "constelacion" ? constelacion.montar(v, almacen, { abrir }) : cuaderno.montar(v, almacen, { abrir, avisar, ia: p => ia ? ia(p) : Promise.reject(new Error("sin IA")), ruta: m ? [m[1], m[2]] : ["lista"], aDocs, apuntes, conIa: !!ia });
+  const t = m && almacen.obtener(m[2]);
+  document.title = [t ? nombre(t) : sec === "constelacion" && "Constelación", "Cuaderno FAEN"].filter(Boolean).join(" · ");
+  if (anotar) $("#cua-nota").focus();
 }
 
 const ESTADO = { local: ["Solo acá", "Lo que escribís queda guardado en este dispositivo, sin copia en otro lado."], guardando: ["Guardando…", "Está guardado acá y se está copiando para tus otros dispositivos."], "al-dia": ["Guardado", "Todo está guardado y disponible en tus otros dispositivos."], "sin-conexion": ["Sin conexión", "Está guardado acá. Se copia a tus otros dispositivos cuando vuelva la conexión."], "sin-espacio": ["No se guardó", "Este navegador no deja guardar. Copiá todo antes de cerrar."] };
@@ -50,7 +57,10 @@ almacen.suscribir(pintarEstado); pintarEstado();
 $("#estado").onclick = () => { $("#copia-msj").textContent = ""; $("#copia").showModal(); };
 $("#copia-cerrar").onclick = () => $("#copia").close();
 $("#copia-copiar").onclick = async () => { try { await navigator.clipboard.writeText(almacen.exportar()); $("#copia-msj").textContent = "Copiado."; } catch { $("#copia-pegar").value = almacen.exportar(); $("#copia-pegar").select(); $("#copia-msj").textContent = "No se pudo copiar solo. El texto quedó en el cuadro: copialo desde ahí."; } };
-$("#copia-usar").onclick = () => { try { almacen.importar($("#copia-pegar").value); $("#copia-pegar").value = ""; $("#copia-msj").textContent = "Copia recuperada."; } catch { $("#copia-msj").textContent = "Eso no parece una copia de Cuaderno."; } };
+$("#copia-descargar").onclick = () => { descargar(almacen.exportar(), nombreCopia()); $("#copia-msj").textContent = "Copia descargada."; };
+const recuperar = texto => { try { almacen.importar(texto); $("#copia-msj").textContent = "Copia recuperada."; return true; } catch { $("#copia-msj").textContent = "Eso no parece una copia de Cuaderno."; return false; } };
+$("#copia-usar").onclick = () => { if (recuperar($("#copia-pegar").value)) $("#copia-pegar").value = ""; };
+$("#copia-archivo").onchange = async e => { const a = e.target.files[0]; e.target.value = ""; if (a) recuperar(await a.text().catch(() => "")); };
 
 // Lo compartido desde otra app del celular llega en la dirección.
 const q = new URLSearchParams(location.search), compartido = [q.get("title"), q.get("text"), q.get("url")].filter(Boolean).join("\n");
@@ -84,10 +94,15 @@ if (globalThis.claude?.use) {
   addEventListener("beforeinstallprompt", e => { e.preventDefault(); pedirInstalar = e; pintarEstado(); if (!compartido) avisar("Podés tenerla como app.", { texto: "Instalar", hacer: instalar }); });
   $("#instalar").onclick = () => { $("#copia").close(); instalar(); };
   $("#drive").onclick = () => google.conectar();
-  // Nunca se va a Google mientras se está escribiendo.
-  const libre = () => !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName) && !document.querySelector("dialog[open]");
+  // Nunca se va a Google mientras se está escribiendo. El campo de anotar vacío no cuenta: el atajo del ícono lo deja elegido al abrir.
+  const libre = () => (!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName) || document.activeElement.id === "cua-nota" && !document.activeElement.value) && !document.querySelector("dialog[open]");
   const renovar = () => google.renovar(libre);
   google = deGoogle.google;
+  // Si el atajo pasó por Google para renovar el permiso, a la vuelta el cursor sigue en el campo.
+  if (deGoogle.vuelta) { if (sessionStorage.getItem("faen.anotar")) $("#cua-nota")?.focus(); sessionStorage.removeItem("faen.anotar"); }
+  // El navegador puede borrar lo guardado si le falta lugar: cuando ya hay algo que perder, se le pide que lo conserve.
+  const conservar = () => { if (!almacen.listar().length) return; dejar(); navigator.storage?.persist?.()?.catch(e => console.warn(e)); };
+  const dejar = almacen.suscribir(conservar); conservar();
   if (deGoogle.vuelta === "error") avisar("Google no dio el permiso. Tus textos siguen guardados acá.");
   if (deGoogle.vuelta === "ok") avisar("Conectado con tu Drive.");
   const porCrear = deGoogle.vuelta && aDocs.retomar();

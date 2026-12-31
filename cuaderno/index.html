@@ -15,9 +15,10 @@
 <div id="aviso" role="status" aria-live="polite" hidden></div>
 <dialog id="copia" aria-labelledby="copia-t"><h2 id="copia-t">Tus textos</h2><p id="copia-estado"></p>
 <button class="p" id="drive" hidden>Conectar con mi Drive</button><button id="instalar" hidden>Instalar en este celular</button>
-<p>Podés guardar una copia de todo, sin las fotos. Copiala y pegala en un archivo o en un mail para vos.</p>
-<button class="p" id="copia-copiar">Copiar todo</button>
+<p>Podés guardar una copia de todo, sin las fotos. Descargala como archivo, o copiala y pegala en un mail para vos.</p>
+<div class="fila"><button class="p" id="copia-descargar">Descargar copia</button><button id="copia-copiar">Copiar todo</button></div>
 <label for="copia-pegar">Recuperar una copia<textarea id="copia-pegar" rows="3" placeholder="Pegá acá una copia guardada."></textarea></label>
+<span class="cua-archivo">Recuperar desde un archivo<input type="file" id="copia-archivo" accept=".json,application/json,text/plain" aria-label="Recuperar desde un archivo"></span>
 <div class="fila"><button id="copia-usar">Recuperar</button><button id="copia-cerrar">Cerrar</button></div><p id="copia-msj" role="status"></p></dialog>
 <dialog id="apuntes" aria-labelledby="apuntes-t"><h2 id="apuntes-t">Pegar tus ideas en Apuntes</h2>
 <p>Cada idea se va a pegar en la pestaña del mes en que la anotaste, en estos Docs:</p><ul id="apuntes-docs"></ul>

@@ -1,3 +1,4 @@
 {"name":"Cuaderno FAEN","short_name":"Cuaderno","lang":"es-AR","start_url":"./","scope":"./","display":"standalone","background_color":"#f1ecfb","theme_color":"#6a2fb0",
 "icons":[{"src":"iconos/192.png","sizes":"192x192","type":"image/png","purpose":"any"},{"src":"iconos/512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}],
+"shortcuts":[{"name":"Anotar una idea","url":"./#anotar","icons":[{"src":"iconos/192.png","sizes":"192x192","type":"image/png"}]},{"name":"Constelación","url":"./#constelacion","icons":[{"src":"iconos/192.png","sizes":"192x192","type":"image/png"}]}],
 "share_target":{"action":"./","method":"GET","params":{"title":"title","text":"text","url":"url"}}}

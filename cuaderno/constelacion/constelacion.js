@@ -1,4 +1,5 @@
-import { plano, clave, conexionesDe, sugerencias, parAlAzar, preguntas, nombre } from './cruces.js';
+import { clave, conexionesDe, sugerencias, parAlAzar, preguntas, nombre } from './cruces.js';
+import { coincide } from '../base/modelo.js';
 
 const ESTADOS = [
   ['idea', 'Ideas', 'Idea'],
@@ -37,9 +38,9 @@ export function montar(raiz, almacen, { abrir = () => {} } = {}) {
   };
 
   function visibles() {
-    const q = plano(busca.trim()), unidos = new Set(conexiones().flatMap(c => [c.a, c.b]));
+    const unidos = new Set(conexiones().flatMap(c => [c.a, c.b]));
     return textos().filter(t =>
-      (!q || plano(`${t.titulo || ''} ${t.nota || ''} ${t.tema || ''} ${t.cuerpo || ''}`).includes(q)) &&
+      coincide(t, busca) &&
       (ver === 'todo' || (ver === 'sueltos' ? !unidos.has(t.id) : t.estado === ver)));
   }
 

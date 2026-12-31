@@ -1,4 +1,4 @@
-import { nombre, contarPalabras, ESTADOS, SECCIONES } from "../base/modelo.js";
+import { nombre, contarPalabras, minutos, coincide, ESTADOS, SECCIONES } from "../base/modelo.js";
 import { achicar } from "../base/fotos.js";
 import { DIA, preguntar, masCercano } from "./preguntas.js";
 import { paraSeguir } from "./seguir.js";
@@ -10,11 +10,12 @@ import { hojas, dibujo, cabecera } from "./hojas.js";
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const ESTADO = { idea: "Idea", borrador: "Borrador", listo: "Listo para subir", publicado: "Publicado" };
-const plano = s => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 const dia = () => { const d = new Date(); return Math.floor((d - d.getTimezoneOffset() * 6e4) / 864e5); };
 const recordar = (k, v) => { try { if (v === undefined) return localStorage.getItem(k) || ""; localStorage.setItem(k, v); } catch { return ""; } };
 const hace = f => { const d = Math.max(1, Math.round((Date.now() - Date.parse(f)) / 864e5)), r = new Intl.RelativeTimeFormat("es", { numeric: "auto" }); return d < 14 ? r.format(-d, "day") : d < 60 ? r.format(-Math.round(d / 7), "week") : r.format(-Math.round(d / 30), "month"); };
 const segura = u => /^https:\/\//.test(u || "");
+// Si lo guardado está dañado, la lista tiene que abrir igual.
+const fotosGuardadas = () => { try { const f = JSON.parse(recordar("faen.fotos") || "[]"); return Array.isArray(f) ? f : []; } catch { return []; } };
 const EN_CURSO = { antes: null, traba: null };
 
 // Palabras a partir de las que se ofrece ayuda para cerrar.
@@ -44,7 +45,7 @@ export function montar(raiz, almacen, { abrir, avisar, ia, ruta, aDocs, apuntes,
 }
 
 function montarLista(raiz, almacen, { avisar, apuntes }) {
-  let q = dia() % DIA.length, fotos = JSON.parse(recordar("faen.fotos") || "[]"), ver = "todo", busca = "", soltarFotos = () => {}, ocupado = false;
+  let q = dia() % DIA.length, fotos = fotosGuardadas(), ver = "todo", busca = "", soltarFotos = () => {}, ocupado = false;
   raiz.innerHTML = `<div class="cuaderno"><section class="cua-cosas"><button class="cua-retomar" hidden></button>
     <div class="cua-filtros" hidden><div role="group" aria-label="Qué mostrar">${[["todo", "Todo"], ["idea", "Ideas"], ["borrador", "Borradores"], ["listo", "Listos"], ["publicado", "Publicados"]].map(([k, n]) => `<button data-h="ver" data-ver="${k}">${n}</button>`).join("")}</div><button class="cua-ic" data-h="buscar" aria-label="Buscar">${dibujo("buscar")}</button></div>
     <div class="cua-buscar" hidden><input type="search" aria-label="Buscar" placeholder="Buscar"><button data-h="nobuscar">Cerrar</button></div><ul class="cua-lista"></ul></section>
@@ -54,8 +55,8 @@ function montarLista(raiz, almacen, { avisar, apuntes }) {
   nota.value = recordar("faen.nota");
   const pintarDia = () => { $(".cua-dia").textContent = DIA[q]; };
   function pintar() {
-    const todos = almacen.listar(), b = plano(busca.trim());
-    const L = todos.filter(t => (ver === "todo" || t.estado === ver) && (!b || plano([t.titulo, t.nota, t.cuerpo, t.tema].join(" ")).includes(b)));
+    const todos = almacen.listar();
+    const L = todos.filter(t => (ver === "todo" || t.estado === ver) && coincide(t, busca));
     $(".cua-filtros").hidden = todos.length < 2 || !$(".cua-buscar").hidden;
     for (const x of raiz.querySelectorAll("[data-ver]")) x.setAttribute("aria-pressed", x.dataset.ver === ver);
     $(".cua-lista").innerHTML = L.map(t => { const p = contarPalabras(t.cuerpo), f = t.fotos.length;
@@ -83,6 +84,7 @@ function montarLista(raiz, almacen, { avisar, apuntes }) {
     const t = almacen.crear({ nota: v, fotos }); apuntes?.guardada(t); nota.value = ""; recordar("faen.nota", ""); fotos = []; pintarFotos(); return t; }
   $("form").onsubmit = e => { e.preventDefault(); const t = guardarIdea(); if (!t) return; raiz.scrollTop = 0;
     avisar("Idea guardada.", { texto: "Desarrollar", hacer: () => { location.hash = "desarrollar-" + t.id; } }); };
+  nota.addEventListener("keydown", e => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); $("form").requestSubmit(); } });
   pintarDia(); pintar(); if (fotos.length) pintarFotos();
   const baja = almacen.suscribir(pintar);
   return () => { baja(); soltarFotos(); };
@@ -164,7 +166,7 @@ function montarTexto(raiz, almacen, { avisar, ia, id, aDocs, apuntes }) {
     const t = almacen.obtener(id); if (!t) return;
     guia(t); poner(titulo, t.titulo); poner(cuerpo, t.cuerpo); titulo.placeholder = t.cuerpo || t.nota ? nombre({ ...t, titulo: "" }) : "Título";
     const o = [t.pregunta, t.cuerpo.includes(t.nota) ? "" : t.nota].filter(Boolean).join("\n"); $("#cua-origen").textContent = o; $("#cua-origen").hidden = !o;
-    const p = contarPalabras(t.cuerpo); $("#cua-palabras").textContent = `${p} ${p === 1 ? "palabra" : "palabras"}`;
+    const p = contarPalabras(t.cuerpo), min = minutos(p); $("#cua-palabras").textContent = `${p} ${p === 1 ? "palabra" : "palabras"}${min ? ` · ${min} min de lectura` : ""}`;
     $("[data-h=trabar] span").textContent = t.cuerpo.trim() ? "Me trabé" : "Desarrollar";
     $("#cua-estado").value = t.estado;
     const s = $("#cua-seccion"); if (t.seccion && ![...s.options].some(x => x.value === t.seccion)) s.add(new Option(t.seccion)); s.value = t.seccion;
