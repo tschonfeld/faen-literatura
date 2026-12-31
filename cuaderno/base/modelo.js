@@ -54,3 +54,15 @@ export function nombre(texto) {
 }
 
 export const contarPalabras = s => (String(s).match(/[\p{L}\p{N}]+/gu) || []).length;
+
+// Lectura en pantalla, a 220 palabras por minuto; con menos de un minuto no se dice nada.
+export const minutos = palabras => palabras < 220 ? 0 : Math.ceil(palabras / 220);
+
+const plano = s => String(s || "").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+
+// Buscador: tienen que estar todas las palabras, en cualquier orden y sin importar tildes.
+export function coincide(texto, busca) {
+  const o = texto.outline, partes = (o?.partes || []).filter(p => !p.sugerido); // lo sugerido y los títulos de las plantillas los puso la herramienta
+  const todo = plano([texto.titulo, texto.nota, texto.cuerpo, texto.tema, o?.central, ...partes.flatMap(p => [!p.clave && p.titulo, p.apunte])].filter(Boolean).join(" "));
+  return plano(busca).split(/\s+/).every(w => todo.includes(w));
+}

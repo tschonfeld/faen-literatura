@@ -24,11 +24,13 @@ export const puedeCompartir = (n = navigator) => !!n.share && !/Windows/.test(n.
 
 // Pegboard (app de notas, Android) recibe el título aparte y descarta lo que llega sin texto.
 export async function enviarANotas(t, avisar, n = navigator) {
-  const title = t.titulo.trim(), text = (t.cuerpo.trim() || t.nota.trim() || title);
+  const title = t.titulo.trim(), base = t.cuerpo.trim() || t.nota.trim() || title;
+  // Con «faen.ar» en el texto, Pegboard lo guarda en la carpeta de escritura; el enlace además vuelve a la idea.
+  const enlace = `https://faen.ar/cuaderno/#texto-${t.id}`, text = !base || base.includes(enlace) ? base : `${base}\n\n${enlace}`;
   if (puedeCompartir(n)) {
     try { return await n.share({ title, text }); }
     catch (e) { if (e.name === "AbortError") return; console.warn(e); }
   }
-  try { await n.clipboard.writeText(title && title !== text ? `${title}\n\n${text}` : text); avisar("Copiado. Pegalo en una nota de Pegboard."); }
+  try { await n.clipboard.writeText(title && title !== base ? `${title}\n\n${text}` : text); avisar("Copiado. Pegalo en una nota de Pegboard."); }
   catch { avisar("No se pudo enviar ni copiar. Todo sigue acá."); }
 }
